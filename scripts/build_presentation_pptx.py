@@ -303,7 +303,7 @@ def main():
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank = prs.slide_layouts[6]
-    TOTAL = 15
+    TOTAL = 16
 
     # =========================================================================
     # SLIDE 1: AIRY MINT-TEAL COVER (Matching reference Cover Slide)
@@ -390,11 +390,40 @@ def main():
     )
 
     # =========================================================================
-    # SLIDE 3: 4-NODE HORIZONTAL TIMELINE (Matching Row 4 Col 3!)
+    # SLIDE 3: SMARTPHONE IMU SENSOR SETUP (NEW VISUAL SLIDE!)
+    # =========================================================================
+    s_imu = prs.slides.add_slide(blank)
+    add_chrome(
+        s_imu, 3, TOTAL,
+        "1. Thiết bị & Cảm biến (UCI HAR)",
+        "Cận cảnh thiết bị thu thập tín hiệu: Smartphone đeo tại eo & cảm biến MEMS IMU 50 Hz",
+        "[2:15 - 3:05] Thiết bị & Cảm biến:\n"
+        "- Để mọi người dễ hình dung dữ liệu đến từ đâu: mỗi người tham gia đeo một chiếc smartphone cố định bên eo.\n"
+        "- Bên trong điện thoại có chip MEMS IMU tích hợp hai cảm biến chính lấy mẫu 50 lần mỗi giây (50 Hz).\n"
+        "- Mũi tên xanh là gia tốc kế 3 trục X, Y, Z — vừa đo lực chuyển động cơ thể, vừa bắt hướng trọng lực (từ đây UCI HAR tách thành 6 kênh: 3 kênh gia tốc tổng và 3 kênh gia tốc cơ thể).\n"
+        "- Mũi tên cam xoay quanh các trục là con quay hồi chuyển 3 trục — đo tốc độ xoay (3 kênh vận tốc góc).\n"
+        "- Ghép lại ta có đúng 9 kênh đầu vào. Nhìn hình này mọi người cũng sẽ dễ hiểu vì sao chút nữa Ngồi với Đứng lại dễ nhầm: khi đứng yên hay ngồi yên, chuyển động gần bằng 0, mô hình chỉ còn bám vào góc nghiêng trọng lực."
+    )
+    add_picture_card(s_imu, FIG_RPT / "smartphone_imu_setup.png", 0.55, 1.32, 12.23, 4.30)
+    add_clean_card(
+        s_imu, 0.55, 5.76, 5.95, 1.22,
+        "Gia tốc kế 3 trục (Accelerometer — X, Y, Z)",
+        "Đo gia tốc tuyến tính + thành phần trọng lực → UCI HAR cung cấp 6 kênh: 3 kênh gia tốc tổng (total_acc) & 3 kênh gia tốc cơ thể (body_acc).",
+        accent=TEAL_MAIN, title_size=12.0, body_size=11.0
+    )
+    add_clean_card(
+        s_imu, 6.80, 5.76, 5.98, 1.22,
+        "Con quay hồi chuyển 3 trục (Gyroscope — X, Y, Z)",
+        "Đo vận tốc góc xoay quanh 3 trục → 3 kênh vận tốc góc (body_gyro). Tổng cộng 9 kênh × 128 mẫu (2,56 giây @ 50 Hz).",
+        accent=CORAL, fill_color=CORAL_SOFT, title_size=12.0, body_size=11.0
+    )
+
+    # =========================================================================
+    # SLIDE 4: 4-NODE HORIZONTAL TIMELINE (Matching Row 4 Col 3!)
     # =========================================================================
     s3 = prs.slides.add_slide(blank)
     add_chrome(
-        s3, 3, TOTAL,
+        s3, 5, TOTAL,
         "2. Lộ trình điều tra khoa học",
         "4 chặng kiểm chứng chặt chẽ: Từ tái hiện khóa SHA-256 đến giải phẫu hộp đen",
         "[2:30 - 3:45]\n"
@@ -432,7 +461,7 @@ def main():
     # =========================================================================
     s4 = prs.slides.add_slide(blank)
     add_chrome(
-        s4, 4, TOTAL,
+        s4, 5, TOTAL,
         "3. Kỷ luật chống rò rỉ dữ liệu",
         "Tách người tuyệt đối 17 / 4 / 9 và khóa SHA-256 trước khi chấm tập Test",
         "[3:45 - 5:15]\n"
@@ -469,7 +498,7 @@ def main():
     # =========================================================================
     s5 = prs.slides.add_slide(blank)
     add_chrome(
-        s5, 5, TOTAL,
+        s5, 6, TOTAL,
         "3. Thiết kế kiến trúc 1D CNN",
         "Ba kiến trúc tăng dần độ sâu (CNN-A / B / C) trên cùng giao thức huấn luyện",
         "[5:15 - 6:20]\n"
@@ -518,7 +547,7 @@ def main():
     # =========================================================================
     s6 = prs.slides.add_slide(blank)
     add_chrome(
-        s6, 6, TOTAL,
+        s6, 7, TOTAL,
         "4. Kết quả chính (Protocol 1.0: E1–E2)",
         "CNN-B đạt 91,53% trên 2.947 cửa sổ test — tăng độ sâu không cải thiện có ý nghĩa",
         "[6:20 - 7:50]\n"
@@ -548,7 +577,7 @@ def main():
     # =========================================================================
     s7 = prs.slides.add_slide(blank)
     add_chrome(
-        s7, 7, TOTAL,
+        s7, 8, TOTAL,
         "4. Quá trình học & Khái quát hóa",
         "Early stopping chặn quá khớp — nhưng Validation (95,04%) vẫn cao hơn Test (91,53%)",
         "[7:50 - 9:00]\n"
@@ -577,7 +606,7 @@ def main():
     # =========================================================================
     s8 = prs.slides.add_slide(blank)
     add_chrome(
-        s8, 8, TOTAL,
+        s8, 9, TOTAL,
         "5. Điểm mù #1 — Phân tích lỗi theo lớp",
         "3/4 toàn bộ lỗi của CNN-B dồn vào đúng một cặp: Ngồi ↔ Đứng",
         "[9:00 - 10:15]\n"
@@ -605,7 +634,7 @@ def main():
     # =========================================================================
     s9 = prs.slides.add_slide(blank)
     add_chrome(
-        s9, 9, TOTAL,
+        s9, 10, TOTAL,
         "5. Điểm mù #2 — Khái quát hóa theo người",
         "Trung bình 91,53% che giấu sự sụt giảm mạnh ở người ID 10 (71,88%)",
         "[10:15 - 11:25]\n"
@@ -629,7 +658,7 @@ def main():
     # =========================================================================
     s10 = prs.slides.add_slide(blank)
     add_chrome(
-        s10, 10, TOTAL,
+        s10, 11, TOTAL,
         "6. Giải phẫu hộp đen (Protocol 2.0 — E5)",
         "t-SNE 128 chiều: 4 ốc đảo sạch, vùng chồng lấn Ngồi–Đứng & Subject Shift ID 10",
         "[11:25 - 12:55]\n"
@@ -656,7 +685,7 @@ def main():
     # =========================================================================
     s11 = prs.slides.add_slide(blank)
     add_chrome(
-        s11, 11, TOTAL,
+        s11, 12, TOTAL,
         "6. Giải phẫu hộp đen (Protocol 2.0 — E5)",
         "Cảnh báo 'tự tin sai': 29%–47% lỗi Ngồi↔Đứng có độ tự tin Softmax ≥ 80%",
         "[12:55 - 14:00]\n"
@@ -679,7 +708,7 @@ def main():
     # =========================================================================
     s12 = prs.slides.add_slide(blank)
     add_chrome(
-        s12, 12, TOTAL,
+        s12, 13, TOTAL,
         "7. Bước ngoặt học thuật (Protocol 2.0 — E3 & E4a)",
         "Đối chiếu 561 đặc trưng thủ công (H4): CNN-B ngang Random Forest, thua RBF-SVM",
         "[14:00 - 15:35]\n"
@@ -706,7 +735,7 @@ def main():
     # =========================================================================
     s13 = prs.slides.add_slide(blank)
     add_chrome(
-        s13, 13, TOTAL,
+        s13, 14, TOTAL,
         "7. Sự bổ trợ & Khảo sát cảm biến",
         "1D CNN thắng ở hoạt động động — 561 đặc trưng thắng ở tư thế tĩnh & cứu ID 10",
         "[15:35 - 17:05]\n"
@@ -743,7 +772,7 @@ def main():
     # =========================================================================
     s14 = prs.slides.add_slide(blank)
     add_chrome(
-        s14, 14, TOTAL,
+        s14, 15, TOTAL,
         "8. Phản biện & Tổng kết giả thuyết",
         "Threats to Validity (4 trụ cột) và kết luận trung thực cho H1–H4",
         "[17:05 - 19:00]\n"
