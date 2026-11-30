@@ -1,0 +1,6 @@
+model_a,model_b,mcnemar_b_a_right_b_wrong,mcnemar_c_a_wrong_b_right,mcnemar_stat,mcnemar_p_value,mcnemar_method,wilcoxon_n_subjects,wilcoxon_mean_subject_acc_diff,wilcoxon_stat,wilcoxon_p_value
+cnn_b,cnn_a,39,40,0.0,1.0,chi2_continuity_corrected,9,0.009361884739747231,16.0,0.49609375
+cnn_b,cnn_c,28,38,1.2272727272727273,0.2679380840341765,chi2_continuity_corrected,9,0.0028230833964861934,10.0,0.3125
+cnn_b,random_forest,124,151,2.458181818181818,0.11691404394944334,chi2_continuity_corrected,9,-0.008707506886157254,22.0,1.0
+cnn_b,rbf_svm,75,203,58.01798561151079,2.597321893640388e-14,chi2_continuity_corrected,9,-0.04304407389920834,12.0,0.25
+rbf_svm,random_forest,157,56,46.948356807511736,7.288206968544892e-12,chi2_continuity_corrected,9,0.034336567013051086,3.0,0.01953125

@@ -1,0 +1,25 @@
+{
+  "protocol_version": "2.0",
+  "created_utc": "2026-11-29T13:48:42.853747+00:00",
+  "protocol_1_lock_sha256": "10640916f373dee2f1d85025c9fdbd0ccd8540c2fc557dcbfe82c7f91edac95a",
+  "protocol_1_untouched": true,
+  "files_sha256": {
+    "e3_class_metrics.csv": "99e004763efdd48e4c67fa280ae273465c4e3311b85186addfb98699b0ae652b",
+    "e3_rf_seed123_test_predictions.csv": "42aeb4c9869d0567113217c2b84418794473f7ecc919ce8cdb57a78f281b6012",
+    "e3_rf_seed2026_test_predictions.csv": "9fcce5cc599841367c0d53eb1dd6fd127c7748db00293995207d24ee76b7a31c",
+    "e3_rf_seed42_test_predictions.csv": "4d8dbd016cad79079b10fd6ee229b6d3da253befdc844a37cd9d1ddf67ae0df7",
+    "e3_subject_metrics.csv": "df651893863509c92ab28bea27a13d487d0de04395e28ce1cd3c79583451dfae",
+    "e3_svm_test_predictions.csv": "b209bf9cd8b1f85a3b6a477729573e7d863af8b0b91ac5cc2eb916abff267441",
+    "e3_test_per_run.csv": "683e1390fb08558dc182ac92f00f052dd0c5561bc2477ca86cfc5bdcf2bd0684",
+    "e3_test_summary.csv": "69b792d7765ef49e7e58735ea0c19b014d9d6996b111080b5ffd6b81d74de58c",
+    "e3_validation_grid.csv": "859c6310291d626ae6f782c53ce6d287c6bd67b3fcff1e07f77f97d0d1854304",
+    "e4_statistical_tests.csv": "49d036c74fcdfc8485e8ec14092cf157d226a7ecda3ae275dccc665afa259306",
+    "e5_confidence_summary.csv": "194d0db4f79a1d30af98f904cc2e89f7fd7b3212b16fc23db709c88aae28662a",
+    "e5_reliability_bins_seed42.csv": "645bbce9f17bdad06a4abe6da911aef027016d6cdef284f36cd105e24dadce6a",
+    "e5_tsne_coordinates.csv": "92468e85267dad1f9be7e396803cf5f0178b248701a6a28346375a26a689766b",
+    "figures/fig1_cnn_vs_handcrafted.png": "fa57c4d726b10c01cc59f58fe4dd61facee3d500292dee2ef3f971252b80e634",
+    "figures/fig2_error_comparison_sitting_standing.png": "252a0e665ab2585ca60c3f415acf2db2c9acdeb926f84321faf3e76135c7dbe0",
+    "figures/fig3_cnn_b_tsne_embeddings.png": "f5f75badc242d7b6e39f5ef7424034fbc4cfa653f0b3b71d92fd1e3b90f7038f",
+    "figures/fig4_cnn_b_confidence_calibration.png": "9ac949ca18c3f2e0b019b2b92e5f6736577705318771c167acae9a380a465902"
+  }
+}

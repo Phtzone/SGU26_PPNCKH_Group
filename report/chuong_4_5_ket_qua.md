@@ -138,35 +138,83 @@ Nguồn: `results/test_subject_metrics.csv`. Các số là phân tích mô tả 
 
 ![Accuracy CNN-B theo người test](figures/cnn_b_accuracy_by_subject.png)
 
-### 5.5 Đánh giá giả thuyết
+### 5.5 Đánh giá bổ sung Protocol 2.0: Đặc trưng thủ công (E3), kiểm định thống kê (E4a) và không gian đặc trưng (E5)
+
+Sau khi khóa và giữ nguyên toàn bộ kết quả Protocol 1.0 trong `results/`, nhóm triển khai gói thực nghiệm học thuật bổ sung **Protocol 2.0** (`docs/research/protocol_v2.md`, đầu ra tại `results_academic_v2/`) trên **đúng cùng cách chia tách người 17 / 4 / 9** và cùng 2.947 cửa sổ test chính thức để trả lời trực diện ba câu hỏi phản biện: (1) 1D CNN đứng ở đâu so với đặc trưng thủ công 561 chiều (giả thuyết H4), (2) chênh lệch giữa các mô hình có ý nghĩa thống kê không, và (3) cơ chế bên trong nào dẫn đến lỗi ngồi–đứng và suy giảm ở người ID 10.
+
+#### 5.5.1 So sánh với đặc trưng thủ công 561 chiều (E3 — kiểm chứng H4)
+
+Hai mô hình học máy cổ điển **RBF-SVM** và **Random Forest** được huấn luyện trên `X_train.txt` (561 đặc trưng tính sẵn), chuẩn hóa `StandardScaler` chỉ fit trên 5.982 mẫu fit-train và chọn siêu tham số hoàn toàn bằng Macro-F1 validation (`RBF-SVM`: $C=50, \gamma=0.001$; `Random Forest`: 200 cây, `max_depth=20`, đánh giá trên cùng 3 seed `42, 123, 2026`).
+
+| Phương pháp | Biểu diễn đầu vào | Số lượt | Accuracy test | Macro-F1 test | Lỗi ngồi–đứng TB | Thời gian train TB |
+|---|---|---:|---:|---:|---:|---:|
+| Lớp phổ biến nhất | Fit-train prior | 1 | 18,22% | 0,0514 | — | 0,00 giây |
+| CNN-A | 9 kênh thô | 3 | 90,69% ± 0,31 điểm % | 0,9082 ± 0,0030 | 198,0 | 29,41 giây |
+| **CNN-B** | **9 kênh thô** | **3** | **91,53% ± 0,45 điểm %** | **0,9161 ± 0,0046** | **192,0** | **35,14 giây** |
+| CNN-C | 9 kênh thô | 3 | 91,26% ± 0,08 điểm % | 0,9127 ± 0,0009 | 186,7 | 71,79 giây |
+| Random Forest | 561 đặc trưng thủ công | 3 | 92,03% ± 0,18 điểm % | 0,9187 ± 0,0018 | 109,7 | 9,27 giây |
+| **RBF-SVM** | **561 đặc trưng thủ công** | **1** | **95,35%** | **0,9528** | **78,0** | **2,34 giây** |
+
+Nguồn: `results_academic_v2/e3_test_summary.csv` và `e3_class_metrics.csv`. Phân tích sâu theo lớp cho thấy sự bổ trợ rõ rệt giữa hai hướng tiếp cận:
+- **Hoạt động chuyển động (Dynamic):** CNN-B học trực tiếp từ tín hiệu thô đạt hiệu quả ngang ngửa hoặc vượt trội cả 561 đặc trưng thủ công — đặc biệt ở `WALKING_DOWNSTAIRS` với Recall **98,33%**, cao hơn cả RBF-SVM (**91,90%**) và Random Forest (**87,70%**).
+- **Tư thế tĩnh (Static — Ngồi và Đứng):** RBF-SVM cắt giảm lỗi ngồi–đứng gần **60%** (từ trung bình 192 xuống 78 lỗi), nâng Recall Ngồi từ **76,71% → 90,43%** và Đứng từ **82,89% → 93,80%**. Đồng thời, Accuracy trên người ID 10 tăng từ **71,88% → 90,14%**, cho thấy nhãn của ID 10 nhất quán và suy giảm của CNN-B bắt nguồn từ biểu diễn tín hiệu chứ không phải lỗi gán nhãn.
+
+![So sánh 1D CNN và 561 đặc trưng thủ công](../results_academic_v2/figures/fig1_cnn_vs_handcrafted.png)
+
+![So sánh Recall theo hoạt động giữa CNN-B, Random Forest và RBF-SVM](../results_academic_v2/figures/fig2_error_comparison_sitting_standing.png)
+
+#### 5.5.2 Kiểm định thống kê ghép cặp (E4a)
+
+| Cặp so sánh (A vs B) | McNemar ($b$ / $c$) | McNemar $p$-value | Chênh Accuracy TB theo người (A−B) | Wilcoxon $p$-value ($N=9$) |
+|---|---:|---:|---:|---:|
+| CNN-B vs CNN-A | 39 / 40 | 1,0000 | +0,94 điểm % | 0,4961 |
+| CNN-B vs CNN-C | 28 / 38 | 0,2679 | +0,28 điểm % | 0,3125 |
+| CNN-B vs Random Forest | 124 / 151 | 0,1169 | −0,87 điểm % | 1,0000 |
+| CNN-B vs RBF-SVM | 75 / 203 | $2{,}60 \times 10^{-14}$ | −4,30 điểm % | 0,2500 |
+| RBF-SVM vs Random Forest | 157 / 56 | $7{,}29 \times 10^{-12}$ | +3,43 điểm % | 0,0195 |
+
+Nguồn: `results_academic_v2/e4_statistical_tests.csv`. Kết quả củng cố hai nhận định quan trọng: (1) chênh lệch giữa CNN-A, CNN-B, CNN-C và Random Forest không có ý nghĩa thống kê ở cả mức cửa sổ lẫn mức người dùng; (2) RBF-SVM vượt CNN-B rất rõ ở mức cửa sổ ($p = 2{,}60 \times 10^{-14}$), nhưng ở mức người dùng ($N=9$) Wilcoxon cho $p = 0{,}25$ do sự vượt trội không đồng đều trên mọi cá nhân (trên ID 12, 20 và 24, CNN-B đạt 97,40%, 96,23% và 99,91%, cao hơn hoặc ngang RBF-SVM). Lưu ý rằng cửa sổ chồng lấn 50% làm giảm tính độc lập trong kiểm định McNemar, còn cỡ mẫu $N=9$ làm hạn chế độ mạnh thống kê của Wilcoxon.
+
+#### 5.5.3 Không gian đặc trưng t-SNE và độ hiệu chỉnh xác suất (E5)
+
+Từ checkpoint `CNN-B` seed 42 đã khóa, nhóm trích xuất vector đặc trưng 128 chiều tại tầng `GlobalAveragePooling1D` cho toàn bộ 2.947 cửa sổ test và chiếu xuống 2D bằng PCA(30) + t-SNE. Bốn hoạt động `WALKING`, `WALKING_UPSTAIRS`, `WALKING_DOWNSTAIRS` và `LAYING` tạo thành các cụm tách biệt rõ rệt, trong khi `SITTING` và `STANDING` chồng lấn trực tiếp ngay trong không gian biểu diễn học được. Ở góc nhìn cá nhân, người ID 24 (99,91%) nằm gọn tại tâm các cụm, còn người ID 10 (71,88%) bị dịch chuyển ra rìa cụm và rơi vào vùng giao giữa ngồi và đứng (*subject/domain shift*).
+
+Phân tích độ hiệu chỉnh xác suất (10 bins) qua ba seed CNN-B cho thấy `ECE` lần lượt là **0,0223** (seed 42), **0,0413** (seed 123) và **0,0317** (seed 2026), trung bình **0,0318**. Tuy độ tự tin trung bình ở dự đoán đúng đạt **93,9%–97,4%**, nhưng khi **nhầm ngồi↔đứng**, mô hình vẫn giữ độ tự tin trung bình **72,3%–77,8%**, với **28,9%–46,8%** số lỗi ngồi↔đứng có xác suất dự đoán **≥ 80%** (*overconfident errors*).
+
+![Không gian đặc trưng t-SNE 128 chiều của CNN-B](../results_academic_v2/figures/fig3_cnn_b_tsne_embeddings.png)
+
+![Độ tự tin dự đoán và biểu đồ hiệu chỉnh của CNN-B](../results_academic_v2/figures/fig4_cnn_b_confidence_calibration.png)
+
+### 5.6 Đánh giá giả thuyết
 
 | Giả thuyết | Kết quả và giới hạn |
 |---|---|
-| H1: CNN-B vượt baseline lớp phổ biến | Được hỗ trợ về mặt mô tả: cả ba seed đều vượt baseline trên Accuracy và Macro-F1 test. Baseline này yếu; chưa đủ kết luận CNN tốt hơn SVM/Random Forest |
-| H2: Ngồi–đứng là cặp nhầm nổi bật | Được hỗ trợ: cặp này có số lỗi hai chiều lớn nhất ở cả ba seed CNN-B |
-| H3: Kết quả thay đổi giữa các cấu hình | Quan sát được khác biệt trung bình và chi phí; CNN-B cao nhất. Chưa kiểm định ý nghĩa thống kê; số tham số và receptive field cũng thay đổi |
-| H4: CNN cạnh tranh với SVM | Chưa kiểm chứng, do E3 không được thực hiện |
+| H1: CNN-B vượt baseline lớp phổ biến | Được hỗ trợ rõ ràng: cả ba seed đều vượt baseline trên Accuracy và Macro-F1 test. |
+| H2: Ngồi–đứng là cặp nhầm nổi bật | Được hỗ trợ mạnh: chiếm 74,3%–78,4% tổng lỗi ở cả ba seed CNN-B và thể hiện trực tiếp qua vùng chồng lấn trên t-SNE. |
+| H3: Kết quả thay đổi giữa các cấu hình | Quan sát được khác biệt mô tả (CNN-B cao nhất, CNN-C chậm gấp đôi nhưng không tăng điểm), nhưng kiểm định McNemar ($p \ge 0{,}27$) và Wilcoxon ($p \ge 0{,}31$) cho thấy chưa có ý nghĩa thống kê. |
+| H4: CNN cạnh tranh với SVM | Được kiểm chứng trong Protocol 2.0 (E3): CNN-B ngang ngửa Random Forest (92,03%, $p=0{,}117$) và vượt RBF-SVM ở một số hoạt động chuyển động (xuống cầu thang 98,33% vs 91,90%), nhưng **thấp hơn RBF-SVM (95,35%)** trên tổng thể do đặc trưng thủ công 561 chiều tách tư thế tĩnh tốt hơn trên tập dữ liệu nhỏ (17 người fit-train). |
 
 Độ lệch chuẩn qua seed phản ánh độ biến động tối ưu hóa trên cùng một split. Nó không phải khoảng tin cậy của hiệu quả trên dân số và không thay thế đánh giá trên nhiều nhóm người. Các cửa sổ chồng lấn cũng không phải những quan sát độc lập hoàn toàn.
 
-### 5.6 Đối chiếu với Ronao và Cho
+### 5.7 Đối chiếu với Ronao và Cho
 
 Ronao và Cho báo cáo 94,79% cho CNN kết hợp MLP với tín hiệu cảm biến và 95,75% cho một cấu hình có thêm tFFT, tại Bảng 5 của bài gốc. CNN-B của nhóm đạt 91,5281% test trung bình. Chênh lệch này không được diễn giải như thất bại xác nhận bài báo hoặc chứng minh mô hình gốc vượt trội dưới điều kiện giống nhau, vì các điều kiện thực nghiệm khác nhau.
 
 Nhóm dùng chín kênh, CNN 64–128, GAP, Dense64, Adam và tối đa 50 epoch; bài gốc mô tả sáu kênh, kiến trúc tốt 96–192–192–1000–6 và quy trình tối ưu hóa/khảo sát khác. Fit-train nhóm còn 5.982 mẫu sau khi dành người validation. Thông tin validation và phạm vi fit chuẩn hóa của bài gốc chưa đủ để khẳng định hoàn toàn tương đương.
 
-Phân tích lỗi cũng khác: trong Bảng 3 của bài gốc, lớp nằm có Recall 87,71%, thấp nhất; trong CNN-B của nhóm, nằm gần như được nhận dạng hoàn toàn, còn ngồi–đứng là khó khăn chính. Gia tốc tổng chứa thông tin liên quan tới tư thế có thể góp phần tạo khác biệt, nhưng đây chỉ là diễn giải có khả năng; nhóm chưa làm ablation 6/9 kênh để kiểm tra nguyên nhân đó. Không dùng sự khác biệt này để kết luận thêm kênh luôn cải thiện mô hình.
+Phân tích lỗi cũng khác: trong Bảng 3 của bài gốc, lớp nằm có Recall 87,71%, thấp nhất; trong CNN-B của nhóm, nằm gần như được nhận dạng hoàn toàn, còn ngồi–đứng là khó khăn chính. Gia tốc tổng chứa thông tin liên quan tới tư thế có thể góp phần tạo khác biệt, nhưng đây chỉ là diễn giải có khả năng; nhóm đã bổ sung khảo sát khám phá 5 nhóm kênh trên validation (`practical_results/sensor_study_v1/`) để gợi mở thêm giả thuyết.
 
 Nguồn đối chiếu chi tiết: [bảng công trình gốc và thiết kế nhóm](../docs/research/original-vs-reproduction.md), [bảng dẫn chứng](../docs/research/literature-matrix.md) và [bài gốc](../Paper/Human_activity_recognition_with_smartpho.pdf).
 
-### 5.7 Hạn chế và bài học phương pháp
+### 5.8 Hạn chế (Threats to Validity) và bài học phương pháp
 
-Thực nghiệm chỉ dùng một dataset, sáu hoạt động và một split người validation/test. Số người giữ lại để đánh giá còn ít; mỗi cấu hình chỉ có ba seed. Nhóm chưa khảo sát thiết bị, vị trí đeo hoặc bối cảnh ngoài dataset, chưa chạy baseline truyền thống mạnh và chưa cô lập ảnh hưởng từng kênh tín hiệu. Các giới hạn này ngăn suy rộng từ Accuracy hiện có tới độ tin cậy sử dụng thực tế.
-
-Sau khi xem kết quả test, nhóm không đổi learning rate, dropout, số lớp hoặc danh sách seed để cải thiện điểm trên cùng test. Phân tích lỗi và hiệu quả theo người hỗ trợ thảo luận, nhưng nếu dùng chúng để thiết kế cải tiến thì các cải tiến cần một quy trình đánh giá mới. Giá trị phương pháp luận của đồ án là ghi quyết định trước đánh giá, giữ bằng chứng từng lượt, công khai các khác biệt và giới hạn kết luận theo dữ liệu đã quan sát.
+- **Internal Validity (Tính hợp lệ nội tại):** Được kiểm soát chặt bằng chia tách theo người, chuẩn hóa fit-train, khóa `protocol_lock.json` SHA-256 trước khi đánh giá test, và giữ nguyên bất biến Protocol 1.0 khi thực hiện bổ sung Protocol 2.0 (chọn siêu tham số SVM/RF hoàn toàn trên validation).
+- **Construct Validity (Tính hợp lệ cấu trúc):** So sánh CNN-A/B/C đồng thời thay đổi số tham số và receptive field; kiểm định McNemar ở mức cửa sổ chịu ảnh hưởng của mức chồng lấn 50% giữa các cửa sổ kề nhau.
+- **Conclusion Validity (Tính hợp lệ kết luận):** Chỉ có $N=9$ người test (Wilcoxon hai phía có $p$ tối thiểu $\approx 0{,}0039$) và 1 cách chia cố định; do đó không suy diễn kết luận mang tính phổ quát cho mọi nhóm người.
+- **External Validity (Tính hợp lệ ngoại tại):** Thực nghiệm giới hạn ở một bộ dữ liệu (30 người, smartphone đeo tại eo, 6 hoạt động); chưa kiểm chứng trên vị trí đặt khác (túi quần, đồng hồ thông minh) hay đo năng lượng/độ trễ trên thiết bị thật.
 
 ## Kết luận dự kiến để phát triển Chương 6
 
-CNN 1D giản lược học được biểu diễn phân biệt sáu hoạt động và vượt baseline lớp phổ biến nhất trên test người giữ lại. CNN-B đạt Accuracy trung bình 91,53%, Macro-F1 0,9161; hạn chế tập trung ở ngồi–đứng và một số người test. Ba cấu hình không cho xu hướng cải thiện đơn điệu theo độ sâu, còn việc đối chiếu bài gốc chịu giới hạn bởi sự khác nhau về biểu diễn và huấn luyện.
+CNN 1D giản lược học được biểu diễn phân biệt sáu hoạt động và vượt xa baseline lớp phổ biến nhất trên test người giữ lại (CNN-B đạt Accuracy trung bình 91,53%, Macro-F1 0,9161). Trong ba cấu hình độ sâu, tăng từ hai lên ba tầng không tạo ra cải thiện có ý nghĩa thống kê. Khi bổ sung Protocol 2.0 trên đúng cùng cách chia dữ liệu, CNN-B ngang ngửa Random Forest (92,03%) và vượt trội trên các hoạt động chuyển động (xuống cầu thang Recall 98,33% so với 91,90% của RBF-SVM), nhưng thấp hơn RBF-SVM trên 561 đặc trưng thủ công (95,35%) do đặc trưng thủ công tách tư thế tĩnh ngồi–đứng tốt hơn trên tập dữ liệu nhỏ. Phân tích t-SNE và độ hiệu chỉnh xác suất (ECE 0,0318) xác nhận lỗi ngồi–đứng bắt nguồn từ vùng chồng lấn ngay trong không gian đặc trưng học được kèm hiện tượng dự đoán sai với độ tự tin cao.
 
-Hướng tiếp theo có thể gồm đánh giá nhiều split người, baseline SVM trên 561 đặc trưng, ablation 6/9 kênh và mô hình có thành phần tuần tự. Đây là các hướng nghiên cứu tiếp, chưa phải kết quả đã thực hiện của đồ án hiện tại.
+Hướng tiếp theo có thể gồm đánh giá chéo theo nhiều nhóm người (GroupKFold CV), kiến trúc kết hợp miền tần số (tFFT+CNN) hoặc chuỗi thời gian (CNN–LSTM), và kiểm chứng trực tiếp trên thiết bị di động với nhiều bối cảnh đeo khác nhau.
