@@ -1,252 +1,179 @@
-# Nhận dạng hoạt động con người bằng CNN
+# Nhận dạng hoạt động con người từ cảm biến điện thoại thông minh bằng mạng 1D CNN
 
-Triển khai mạng nơ-ron tích chập một chiều (1D CNN) để nhận dạng hoạt động từ cảm biến điện thoại thông minh trên bộ dữ liệu **UCI HAR**. Dự án phục vụ môn **Phương pháp nghiên cứu khoa học trong Khoa học dữ liệu**, kết hợp phân tích công trình của Ronao & Cho (2016), thực nghiệm có thể tái lập và đánh giá khả năng khái quát hóa sang người tham gia mới.
+> **Trường Đại học Sài Gòn — Khoa Toán - Ứng dụng**  
+> Đồ án môn **Phương pháp nghiên cứu khoa học trong Khoa học dữ liệu**
 
-Phần huấn luyện được trình bày trực tiếp trong **Jupyter Notebook**, từ xử lý tín hiệu đến xây dựng mô hình, `model.fit()`, lưu checkpoint và phân tích kết quả.
+Dự án phân tích công trình nền tảng của **Ronao & Cho (2016)**, triển khai **tái hiện một phần** mạng nơ-ron tích chập một chiều (1D CNN) trên bộ dữ liệu **UCI HAR**, đồng thời mở rộng đánh giá học thuật chuyên sâu (**Protocol 2.0**) gồm: đối chiếu sòng phẳng với 561 đặc trưng thủ công (**Random Forest** & **RBF-SVM**), kiểm định thống kê ghép cặp (**McNemar** & **Wilcoxon**), giải phẫu không gian đặc trưng (**t-SNE 128 chiều** & **ECE**) và khảo sát 5 nhóm tín hiệu cảm biến.
 
-## Tổng quan
+Toàn bộ kết quả chính được kiểm soát chặt chống rò rỉ dữ liệu, khóa bằng mã băm **SHA-256** trước khi chấm tập test và có thể tái kiểm chứng độc lập.
 
-Dự án giải quyết bài toán phân loại sáu hoạt động: **đi bộ, lên cầu thang, xuống cầu thang, ngồi, đứng và nằm**. Ba cấu hình CNN có độ sâu khác nhau được đánh giá trên cùng cách chia dữ liệu và ba random seed.
+![Minh họa thiết bị smartphone đeo tại eo 50 Hz cùng Gia tốc kế và Con quay hồi chuyển 3 trục](report/figures/smartphone_imu_setup.png)
 
-Các thành phần chính:
+---
 
-- Xử lý chín kênh tín hiệu cảm biến, giữ đúng liên kết giữa cửa sổ, nhãn và người tham gia.
-- Chia fit-train, validation và test theo người; chuẩn hóa chỉ bằng thống kê fit-train.
-- Huấn luyện CNN-A, CNN-B và CNN-C với early stopping và checkpoint theo validation loss.
-- Đánh giá Accuracy, Macro-F1, Precision/Recall/F1 từng lớp, confusion matrix và hiệu quả theo người.
-- Lưu cấu hình, lịch sử, dự đoán và dấu kiểm tra SHA-256 để truy nguyên kết quả.
+## Hồ sơ nộp & tài liệu đọc nhanh
 
-Đây là **tái hiện một phần** hướng tiếp cận của Ronao & Cho. Kiến trúc, quy trình huấn luyện và đầu vào chín kênh của dự án khác thiết lập sáu kênh được mô tả trong bài báo gốc.
+| Tài liệu | Nội dung | Tệp |
+|---|---|---|
+| **Báo cáo nghiên cứu khoa học** | 48 trang chuẩn Phụ lục 1–11, 22 bảng đen trắng, 12 hình chuẩn *Storytelling with Data* | [Word (.docx)](report/Bao_cao_HAR_CNN.docx) · [PDF (.pdf)](report/Bao_cao_HAR_CNN.pdf) |
+| **Slide thuyết trình 20 phút** | 16 slide Mint-Teal (16:9), ngôn ngữ đời thường dễ hiểu + đủ 16 Speaker Notes | [PowerPoint (.pptx)](report/Slide_Thuyet_Trinh_HAR_CNN_20p.pptx) |
+| **Cẩm nang đọc hiểu dự án** | Giải thích toàn bộ dự án bằng ngôn ngữ bình dân, kèm từ điển thuật ngữ & Q&A | [Word (.docx)](report/Huong_dan_Doc_hieu_Toan_bo_Du_an_HAR_CNN.docx) |
+| **Kịch bản nói & Q&A 20 phút** | Lời dẫn từng phút theo giọng kể tự sự điềm tĩnh + 4 câu hỏi phản biện | [presentation_story_20min.md](docs/research/presentation_story_20min.md) |
+| **Notebook nghiên cứu hợp nhất** | Trình bày trực tiếp từ tiền xử lý, `model.fit()`, kiểm chứng đến khảo sát cảm biến | [HAR_Research.ipynb](notebooks/HAR_Research.ipynb) |
 
-## Kết quả thực nghiệm
+---
 
-Kết quả trên **2.947 cửa sổ test chính thức** của UCI HAR:
+## Tóm tắt kết quả thực nghiệm (Test chính thức: 2.947 cửa sổ / 9 người mới)
 
-| Phương pháp | Số tham số | Accuracy test | Macro-F1 test |
-|---|---:|---:|---:|
-| Baseline lớp phổ biến nhất | — | 18,22% | 0,0514 |
-| CNN-A | 7.494 | 90,69% ± 0,31 | 0,9082 ± 0,0030 |
-| **CNN-B** | **36.294** | **91,53% ± 0,45** | **0,9161 ± 0,0046** |
-| CNN-C | 85.574 | 91,26% ± 0,08 | 0,9127 ± 0,0009 |
+### 1. Bảng đối chiếu thống nhất (Protocol 1.0 + Protocol 2.0)
 
-Các kết quả CNN là **trung bình ± độ lệch chuẩn mẫu** qua ba seed `42`, `123`, `2026`; độ lệch chuẩn Accuracy được biểu diễn bằng **điểm phần trăm**. Đây không phải khoảng tin cậy giữa các người tham gia. Baseline luôn dự đoán lớp nằm, được xác định từ fit-train.
+| Phương pháp | Biểu diễn đầu vào | Số lượt | Accuracy test | Macro-F1 test | Lỗi Ngồi ↔ Đứng TB | Thời gian train TB |
+|---|---|---:|---:|---:|---:|---:|
+| Baseline đoán 1 lớp (`LAYING`) | Fit-train prior | 1 | 18,22% | 0,0514 | — | 0,00s |
+| CNN-A (7.494 tham số) | 9 kênh tín hiệu thô | 3 | 90,69% ± 0,31 | 0,9082 ± 0,0030 | 198,0 | 29,41s |
+| **CNN-B (36.294 tham số — chọn trước test)** | **9 kênh tín hiệu thô** | **3** | **91,53% ± 0,45** | **0,9161 ± 0,0046** | **192,0** | **35,14s** |
+| CNN-C (85.574 tham số) | 9 kênh tín hiệu thô | 3 | 91,26% ± 0,08 | 0,9127 ± 0,0009 | 186,7 | 71,79s |
+| Random Forest (200 cây, depth 20) | 561 đặc trưng thủ công | 3 | 92,03% ± 0,18 | 0,9187 ± 0,0018 | 109,7 | 9,27s |
+| **RBF-SVM ($C=50, \gamma=0,001$)** | **561 đặc trưng thủ công** | **1** | **95,35%** | **0,9528** | **78,0** | **2,34s** |
 
-**CNN-B được chọn theo Macro-F1 validation trung bình trước khi đánh giá test.** Cặp ngồi–đứng có số lỗi hai chiều lớn nhất ở cả ba seed CNN-B. Hiệu quả chênh lệch giữa những người test cho thấy cần xem xét khả năng khái quát hóa bên cạnh chỉ số tổng thể.
+*Các giá trị CNN và Random Forest là **trung bình ± độ lệch chuẩn mẫu** (`ddof=1`) qua 3 seed `42, 123, 2026`. Nguồn số liệu: [metrics_summary.csv](results/metrics_summary.csv), [e3_test_summary.csv](results_academic_v2/e3_test_summary.csv) và [e4_statistical_tests.csv](results_academic_v2/e4_statistical_tests.csv).*
 
-![So sánh CNN-A, CNN-B và CNN-C trên validation và test](report/figures/model_comparison.png)
+![Xếp hạng 6 phương pháp trên tập test chính thức](report/figures_swd/swd_06_cnn_vs_handcrafted.png)
 
-Số liệu nguồn: [kết quả từng lượt](results/metrics_per_run.csv), [bảng tổng hợp](results/metrics_summary.csv) và [phân tích thực nghiệm](report/chuong_4_5_ket_qua.md).
+### 2. Bốn phát hiện cốt lõi
 
-## Dữ liệu và thiết kế đánh giá
+1. **Tăng độ sâu CNN không tự động tốt hơn (H3):** `CNN-C` nặng gấp 2,4 lần và chạy chậm gấp đôi `CNN-B` nhưng điểm không tăng. Kiểm định ghép cặp giữa `CNN-B` với `CNN-A` (`McNemar p = 1,00`, `Wilcoxon p = 0,50`) và `CNN-C` (`McNemar p = 0,27`, `Wilcoxon p = 0,31`) đều **không có ý nghĩa thống kê**.
+2. **Hai điểm mù phía sau con số 91,53% (H2):**
+   - Cặp **Ngồi ↔ Đứng** chiếm **74,3%–78,4%** tổng số lỗi qua cả 3 seed CNN-B (`197, 190, 189` lỗi hai chiều).
+   - Accuracy trên 9 người test phân hóa rất mạnh từ **71,88% (ID 10)** đến **99,91% (ID 24)**.
+3. **Giải phẫu hộp đen (E5 — t-SNE & ECE):**
+   - Chiếu vector 128 chiều tại tầng `GlobalAveragePooling1D` bằng t-SNE cho thấy 4 hoạt động (`Đi bộ`, `Lên cầu thang`, `Xuống cầu thang`, `Nằm`) tách cụm rất sạch, trong khi **Ngồi và Đứng chồng lấn trực tiếp**, còn **ID 10** bị dịch lệch ra rìa cụm (*subject shift*).
+   - `ECE` trung bình 3 seed là **0,0318**; tuy nhiên khi **nhầm Ngồi ↔ Đứng**, độ tự tin trung bình của CNN-B vẫn đạt **72,3%–77,8%**, với **28,9%–46,8%** số lỗi có xác suất **≥ 80%** (*overconfident errors*).
+4. **Sự bổ trợ giữa Học sâu & Đặc trưng thủ công (H4):**
+   - Trên hoạt động chuyển động có chu kỳ rõ, 1D CNN học thẳng từ sóng thô đạt hiệu quả ngang ngửa hoặc vượt đặc trưng thủ công — nổi bật ở **Xuống cầu thang** với Recall **98,33%** > RBF-SVM (**91,90%**) > Random Forest (**87,70%**).
+   - Trên tư thế tĩnh ở tập dữ liệu nhỏ (17 người fit-train), 561 đặc trưng thủ công (chứa sẵn góc so với trọng lực) giúp **RBF-SVM** giảm gần **60%** lỗi Ngồi ↔ Đứng (`192 → 78`) và kéo chính **ID 10** từ **71,88% → 90,14%** (chứng minh nhãn của ID 10 nhất quán). Ở mức 9 người dùng, `Wilcoxon p = 0,25` do trên 3/9 người (`ID 12, 20, 24`) CNN-B vẫn ngang hoặc nhỉnh hơn SVM.
 
-[UCI HAR](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones) chứa tín hiệu của 30 người thực hiện sáu hoạt động với smartphone. Dự án sử dụng các chuỗi đã được bộ dữ liệu lọc nhiễu và phân cửa sổ.
+![Biểu đồ chấm nối so sánh CNN-B và RBF-SVM trên 6 hoạt động](report/figures_swd/swd_07_dynamic_vs_static_dumbbell.png)
 
-| Thuộc tính | Giá trị |
-|---|---|
-| Tần số lấy mẫu | 50 Hz |
-| Chiều dài cửa sổ | 128 thời điểm, tương đương 2,56 giây |
-| Mức chồng lấn cửa sổ | 50% |
-| Đầu vào CNN | `(N, 128, 9)` |
-| Thứ tự kênh | Gia tốc cơ thể X/Y/Z → vận tốc góc X/Y/Z → gia tốc tổng X/Y/Z |
-| Nhãn mô hình | `0–5`, chuyển từ nhãn nguồn `1–6` |
+### 3. Khảo sát khám phá 5 nhóm cảm biến (Validation 4 người)
+
+Thí nghiệm bổ sung chạy `CNN-B` × 3 seed trên 5 tổ hợp kênh đầu vào ([answers.md](practical_results/sensor_study_v1/answers.md)):
+- **Đủ 9 kênh (`all_9`)** đạt Macro-F1 validation cao nhất (**0,9535 ± 0,0052**); chỉ gia tốc tổng đạt **0,9162**; chỉ con quay đạt **0,7696**.
+- **Phản ví dụ đáng chú ý:** `body_acc + gyro` (6 kênh) tuy ít lỗi Ngồi–Đứng nhất (**35,3** so với **50,3** của `all_9`), nhưng lại tăng nhầm **Ngồi → Nằm** (**41,7** so với **10,3**) làm Macro-F1 tổng giảm xuống **0,9306**.
+
+---
+
+## Dữ liệu, kiểm soát rò rỉ & kiến trúc
+
+Bộ dữ liệu [UCI HAR](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones) gồm 30 người thực hiện 6 hoạt động với smartphone đeo tại eo (tần số **50 Hz**, cửa sổ **128 mẫu = 2,56 giây**, chồng lấn **50%**).
 
 | Tập | Số người | Số cửa sổ | Vai trò |
 |---|---:|---:|---|
-| Fit-train | 17 | 5.982 | Fit chuẩn hóa và cập nhật trọng số |
-| Validation | 4 | 1.370 | Early stopping và lựa chọn cấu hình |
-| Test | 9 | 2.947 | Đánh giá cuối trên người được giữ lại |
+| **Fit-train** | 17 | 5.982 | Fit chuẩn hóa Z-score (`float64`, $\sigma \ge 10^{-8}$), cập nhật trọng số, chọn baseline |
+| **Validation** | 4 (`ID 5, 11, 19, 26`) | 1.370 | Early stopping (`val_loss`, patience 8) và lựa chọn mô hình trước test |
+| **Test chính thức** | 9 | 2.947 | Chấm điểm cuối đúng **1 đợt duy nhất** sau khi khóa `protocol_lock.json` |
 
-Validation gồm các ID **5, 11, 19, 26** trong train chính thức. Không có người trùng nhau giữa ba tập. Mean và standard deviation được tính riêng cho từng kênh trên fit-train, sau đó áp dụng nguyên trạng cho validation và test.
+- **Kiến trúc 1D CNN:**
+  - `CNN-A`: `Conv1D(64, k=5) → MaxPool(2)`
+  - `CNN-B`: `Conv1D(64, k=5) → MaxPool(2) → Conv1D(128, k=3)`
+  - `CNN-C`: `Conv1D(64, k=5) → MaxPool(2) → Conv1D(128, k=3) → Conv1D(128, k=3)`
+  - Phần phân loại chung: `GlobalAveragePooling1D → Dense(64, ReLU) → Dropout(0.3) → Dense(6, Softmax)`, tối ưu bằng `Adam(lr=0.001)`, batch size `64`, tối đa `50` epoch.
 
-Các tệp `X_train.txt` và `X_test.txt` chứa **561 đặc trưng tính sẵn**; đầu vào CNN được đọc từ thư mục `Inertial Signals`. Chín kênh tín hiệu không đồng nghĩa với chín trục cảm biến vật lý độc lập.
+---
 
-## Kiến trúc và cấu hình huấn luyện
+## Cài đặt, kiểm chứng & tái chạy
 
-| Mô hình | Phần tích chập |
-|---|---|
-| CNN-A | Conv1D 64 / kernel 5 → MaxPool 2 |
-| CNN-B | Conv1D 64 / kernel 5 → MaxPool 2 → Conv1D 128 / kernel 3 |
-| CNN-C | Conv1D 64 / kernel 5 → MaxPool 2 → Conv1D 128 / kernel 3 → Conv1D 128 / kernel 3 |
-
-Mọi lớp Conv dùng ReLU và padding `same`. Phần phân loại chung:
-
-```text
-GlobalAveragePooling1D → Dense 64 ReLU → Dropout 0,3 → Dense 6 Softmax
-```
-
-| Tham số | Giá trị |
-|---|---|
-| Optimizer | Adam |
-| Learning rate | 0,001 |
-| Batch size | 64 |
-| Epoch tối đa | 50 |
-| Loss | Sparse categorical cross-entropy |
-| Early stopping | Validation loss, patience 8 |
-| Checkpoint | Trọng số tại validation loss thấp nhất |
-| Random seed | 42, 123, 2026 |
-
-Mỗi lượt khởi tạo lại mô hình và optimizer. Việc tăng độ sâu cũng làm thay đổi số tham số và receptive field; so sánh ba cấu hình không cô lập hoàn toàn tác động của riêng độ sâu.
-
-## Cài đặt
-
-Môi trường tham chiếu: **Python 3.12**, **TensorFlow 2.21.0**, huấn luyện trên **CPU**. Thực hiện các lệnh sau từ thư mục gốc dự án với Python 3.12:
+Môi trường tham chiếu: **Python 3.12**, **TensorFlow 2.21.0**, **scikit-learn 1.9.1** (chạy trên CPU).
 
 ```powershell
+# Tạo môi trường ảo và cài đặt thư viện
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-[requirements.txt](requirements.txt) chỉ định các thư viện chính; [requirements-lock.txt](requirements-lock.txt) lưu toàn bộ phiên bản của môi trường tham chiếu. Có thể dùng tệp lock để cài đúng các phiên bản đó.
-
-Dữ liệu cần được đặt theo cấu trúc:
-
-```text
-Dataset/
-└── UCI HAR Dataset/
-    ├── activity_labels.txt
-    ├── README.txt
-    ├── train/
-    │   ├── Inertial Signals/
-    │   ├── y_train.txt
-    │   └── subject_train.txt
-    └── test/
-        ├── Inertial Signals/
-        ├── y_test.txt
-        └── subject_test.txt
-```
-
-## Huấn luyện bằng notebook
-
-Mở [HAR_Research.ipynb](notebooks/HAR_Research.ipynb), notebook duy nhất của dự án, chọn kernel `.venv/Scripts/python.exe` và chạy từ trên xuống dưới. Nội dung bao gồm vấn đề nghiên cứu, dữ liệu, chia tập, chuẩn hóa, baseline, CNN-A/B/C, huấn luyện, kết quả test, khảo sát cảm biến, câu trả lời thực tế, thảo luận và tài liệu tham khảo. Mã mô hình và `model.fit()` nằm trực tiếp trong các ô; không gọi notebook hoặc script huấn luyện khác.
-
-### Các chế độ thực thi
-
-| `RUN_MODE` | Chức năng |
-|---|---|
-| `"inspect"` | Mặc định; xác minh và trình bày toàn bộ nghiên cứu đã thực hiện, không huấn luyện |
-| `"smoke"` | CNN-B seed 42 và nhóm cảm biến all_9 seed 42, mỗi lượt một epoch |
-| `"train"` | Tái chạy phần kiến trúc theo `MODELS` và năm nhóm cảm biến theo `SEEDS`; mặc định 9 + 15 lượt |
-
-Ví dụ tái chạy CNN-B và phần khảo sát cảm biến trong cùng notebook:
-
-```python
-RUN_MODE = "train"
-RUN_NAME = "cnn_b_run01"
-MODELS = ["cnn_b"]
-SEEDS = [42, 123, 2026]
-```
-
-Để so sánh cả ba kiến trúc, đặt `MODELS = ["cnn_a", "cnn_b", "cnn_c"]`. Để chạy thử một epoch, chọn `RUN_MODE = "smoke"`.
-
-Sau khi chỉnh cấu hình, **Save → Restart Kernel → Run All**. Nếu dữ liệu đặt ở vị trí khác, cập nhật `DATA_DIR` trong ô cấu hình.
-
-### Đầu ra huấn luyện
-
-Mỗi đợt được lưu vào `notebook_runs/RUN_NAME/architectures/` và `notebook_runs/RUN_NAME/sensors/`, gồm:
-
-- Snapshot notebook trên đĩa và SHA-256, cấu hình thực thi và phiên bản môi trường.
-- Index chia tập và thống kê chuẩn hóa.
-- Kiến trúc, checkpoint `model.keras` và lịch sử `history.csv` của từng seed.
-- Dự đoán, xác suất lớp, classification report và chỉ số validation.
-- Learning curves của lượt minh họa.
-
-`RUN_NAME` phải khác tên đợt đã tồn tại. Notebook chỉ ghi đầu ra mới bên trong `notebook_runs/`; phần huấn luyện không nạp tín hiệu hoặc nhãn test. Các lượt `smoke` được đánh dấu riêng và không tham gia kết quả thực nghiệm chính. Mọi lượt tái chạy chỉ đánh giá validation; các bảng test luôn được ghi rõ là bộ kết quả tham chiếu đã khóa.
-
-Notebook đã lưu đầu ra để đọc ngay. Chạy `inspect` cần đủ dữ liệu, cache/checkpoint và các hiện vật tham chiếu trong `results/` cùng `practical_results/sensor_study_v1/`. Các snapshot notebook trong hiện vật là bằng chứng lịch sử, không phải tài liệu làm việc riêng.
-
-## Tái chạy pipeline bằng dòng lệnh
-
-Giao diện CLI hỗ trợ xử lý dữ liệu, huấn luyện, khóa lựa chọn mô hình và đánh giá cuối. Ví dụ chạy một đợt độc lập trong `results_reproduction/`:
+### Xác minh kết quả đã khóa & chạy kiểm thử
 
 ```powershell
-# Chuẩn bị dữ liệu và chuẩn hóa theo fit-train
-.\.venv\Scripts\python.exe -m har_project prepare --output results_reproduction
-
-# Huấn luyện ba cấu hình với ba seed mặc định
-.\.venv\Scripts\python.exe -m har_project train --prepared results_reproduction/prepared/dataset.npz --output results_reproduction --models cnn_a cnn_b cnn_c
-
-# Chọn mô hình theo validation và khóa checkpoint trước test
-.\.venv\Scripts\python.exe -m har_project freeze --output results_reproduction
-
-# Đánh giá test một đợt với các checkpoint đã khóa
-.\.venv\Scripts\python.exe -m har_project evaluate --output results_reproduction
-
-# Xác minh các tệp và tính lại chỉ số từ dự đoán đã lưu
-.\.venv\Scripts\python.exe -m har_project verify --output results_reproduction
-```
-
-Bộ kết quả tham chiếu trong `results/` được bảo vệ bằng [protocol lock](results/protocol_lock.json) và [dấu kiểm tra kết quả](results/test_evaluation_status.json). Để xác minh bộ này:
-
-```powershell
+# Xác minh toàn vẹn Protocol 1.0 (SHA-256 + tính lại chỉ số từ CSV, không chạy lại test)
 .\.venv\Scripts\python.exe -m har_project verify
-```
 
-Lệnh `verify` không chạy lại huấn luyện hoặc suy luận. Để xác minh nguyên vẹn trên máy khác, cần đủ checkpoint, cache và các tệp được lock tham chiếu. Checkpoint, cache chuẩn bị và các đợt notebook được bỏ qua trong Git; chỉ clone mã nguồn không thay thế việc chuyển các hiện vật đó.
-
-Các thay đổi mô hình nảy sinh sau khi xem test cần được ghi nhận là phân tích khám phá và đánh giá bằng một thiết kế phù hợp; không dùng cùng test để liên tục điều chỉnh siêu tham số.
-
-## Kiểm thử
-
-```powershell
+# Chạy toàn bộ unit tests (dữ liệu, chống rò rỉ, lock, notebook và Protocol 2.0)
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Các kiểm tra bao phủ liên kết kênh/nhãn, chia dữ liệu theo người, chuẩn hóa train-only, chỉ số đủ sáu lớp, đầu ra mô hình, bảo toàn kết quả, lựa chọn theo validation, tính toàn vẹn của lock và hành vi thực thi notebook.
-
-Xuất các hình báo cáo từ kết quả đã lưu và xác minh:
+### Tái chạy thực nghiệm vào thư mục mới (không ghi đè `results/` gốc)
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/plot_report_figures.py
+# Protocol 1.0 đầy đủ vào thư mục độc lập
+.\.venv\Scripts\python.exe -m har_project prepare  --output results_reproduction
+.\.venv\Scripts\python.exe -m har_project train    --prepared results_reproduction/prepared/dataset.npz --output results_reproduction --models cnn_a cnn_b cnn_c
+.\.venv\Scripts\python.exe -m har_project freeze   --output results_reproduction
+.\.venv\Scripts\python.exe -m har_project evaluate --output results_reproduction
+.\.venv\Scripts\python.exe -m har_project verify   --output results_reproduction
+
+# Protocol 2.0 (E3: SVM/RF, E4a: McNemar/Wilcoxon, E5: t-SNE & ECE)
+.\.venv\Scripts\python.exe -m har_project.academic_v2 --output results_academic_v2_repro
+
+# Xuất lại 9 biểu đồ tiếng Việt chuẩn Storytelling with Data & bộ 16 Slide
+.\.venv\Scripts\python.exe scripts/plot_swd_slide_figures.py
+.\.venv\Scripts\python.exe scripts/build_presentation_pptx.py
 ```
 
-## Cấu trúc dự án
+### Chạy bằng Jupyter Notebook
+Mở [notebooks/HAR_Research.ipynb](notebooks/HAR_Research.ipynb) bằng kernel `.venv/Scripts/python.exe`:
+- `RUN_MODE = "inspect"` *(mặc định)*: Đọc, xác minh và trình bày toàn bộ kết quả mà không huấn luyện lại.
+- `RUN_MODE = "smoke"`: Chạy thử nhanh 1 epoch vào `notebook_runs/`.
+- `RUN_MODE = "train"`: Huấn luyện lại các mô hình theo `MODELS` và `SEEDS` vào thư mục mới dưới `notebook_runs/`.
+
+*(Lưu ý: các tệp nặng như `model.keras`, `dataset.npz` và `notebook_runs/` nằm trong `.gitignore`; cần có đủ hiện vật cục bộ nếu chạy `verify` toàn phần trên máy khác.)*
+
+---
+
+## Cấu trúc kho dự án
 
 ```text
 SGU26_PPNCKH_Group/
-├── Dataset/                 # UCI HAR và tài liệu mô tả dữ liệu
-├── Paper/                   # Các công trình tham khảo
+├── Dataset/                         # Dữ liệu UCI HAR gốc
+├── Paper/                           # Các bài báo tham khảo (Ronao & Cho 2016, review...)
+├── har_project/
+│   ├── data.py                      # Đọc 9 kênh, chia tách người 17/4/9, chuẩn hóa fit-train
+│   ├── experiment.py                # Định nghĩa & huấn luyện CNN-A/B/C (validation only)
+│   ├── finalization.py              # Khóa protocol_lock.json, chấm test 1 đợt & verify
+│   ├── academic_v2.py               # Protocol 2.0: E3 (SVM/RF), E4a (McNemar/Wilcoxon), E5 (t-SNE/ECE)
+│   └── __main__.py                  # Giao diện CLI (prepare/train/freeze/evaluate/verify)
 ├── notebooks/
-│   └── HAR_Research.ipynb    # Toàn bộ nghiên cứu theo thứ tự từ đầu đến cuối
-├── har_project/             # Pipeline dữ liệu, CNN, CLI và đánh giá
-├── tests/                   # Kiểm thử dữ liệu, mô hình và notebook
-├── results/                 # Kết quả tham chiếu, dự đoán và protocol lock
-├── notebook_runs/           # Đầu ra các đợt huấn luyện bằng notebook
-├── practical_results/       # Thực nghiệm cảm biến và phân tích câu hỏi thực tế
-├── report/                  # Nội dung báo cáo và hình minh họa
-├── docs/research/           # Protocol và phân tích tài liệu
-├── scripts/                 # Công cụ xuất hình báo cáo
-├── requirements.txt
-└── requirements-lock.txt
+│   └── HAR_Research.ipynb           # Notebook hợp nhất toàn bộ quy trình nghiên cứu
+├── tests/                           # Bộ unit tests cho Protocol 1.0, Protocol 2.0 và notebook
+├── results/                         # Kết quả Protocol 1.0 đã khóa SHA-256 (bất biến)
+├── practical_results/               # Khảo sát khám phá 5 nhóm cảm biến (sensor_study_v1)
+├── results_academic_v2/             # Kết quả CSV, 4 biểu đồ gốc & manifest SHA-256 Protocol 2.0
+├── report/
+│   ├── Bao_cao_HAR_CNN.docx / .pdf  # Báo cáo khoa học 48 trang chuẩn Phụ lục 1–11
+│   ├── Slide_Thuyet_Trinh_HAR_CNN_20p.pptx  # Bộ 16 slide thuyết trình 20 phút + Speaker Notes
+│   ├── Huong_dan_Doc_hieu_Toan_bo_Du_an_HAR_CNN.docx  # Cẩm nang đọc hiểu cho mọi người
+│   ├── figures/                     # Hình báo cáo gốc & hình thiết bị smartphone_imu_setup.png
+│   └── figures_swd/                 # 9 biểu đồ tiếng Việt chuẩn Storytelling with Data
+├── docs/research/                   # protocol.md, protocol_v2.md, literature-matrix, kịch bản 20p
+├── scripts/                         # Các script xuất biểu đồ SWD, cập nhật báo cáo & tạo slide
+└── .agents/skills/
+    └── storytelling-with-data/      # Skill Antigravity đóng gói 6 bài học Storytelling with Data
 ```
 
-## Tài liệu nghiên cứu
+---
 
-[HAR_Research.ipynb](notebooks/HAR_Research.ipynb) tích hợp phần câu hỏi thực tế sau kết quả thực nghiệm gốc: khả năng nhận dạng người mới, lỗi ngồi–đứng và vai trò của các nhóm tín hiệu cảm biến. Phần cảm biến dùng CNN-B với năm biểu diễn đầu vào, ba seed và cùng validation tách theo người.
+## Phạm vi diễn giải (Threats to Validity)
 
-- `inspect` đọc cả chín lượt kiến trúc gốc và 15 lượt cảm biến tham chiếu, tính lại bảng và vẽ hình.
-- `smoke`/`train` tái chạy hai phần trong cùng notebook vào một đợt mới bên trong `notebook_runs/`.
+- **Internal Validity:** Kiểm soát chặt bằng tách người tuyệt đối `17/4/9`, chuẩn hóa chỉ trên fit-train và khóa SHA-256 trước khi đánh giá test; giữ nguyên bất biến `results/` khi thực hiện Protocol 2.0.
+- **Construct Validity:** Tăng số tầng CNN đồng thời thay đổi số tham số và trường tiếp nhận; cửa sổ chồng lấn 50% làm các mẫu test không độc lập hoàn toàn trong kiểm định McNemar.
+- **Conclusion Validity:** Tập test có 9 người ($p$ tối thiểu của Wilcoxon hai phía $\approx 0,0039$) và một phân hoạch cố định; độ lệch chuẩn qua 3 seed phản ánh biến động khởi tạo chứ không thay thế đánh giá chéo nhiều nhóm người.
+- **External Validity:** Dữ liệu giới hạn ở smartphone đeo cố định tại eo với 6 hoạt động; chưa kiểm chứng trên túi quần, đồng hồ thông minh hay đo pin/độ trễ thực tế.
 
-Đây là nghiên cứu khám phá sau khi đã xem test gốc. Các mô hình mới chỉ dùng official train/validation; phân tích test đọc dự đoán cũ. Chi tiết kiểm soát và giới hạn nằm trong [thiết kế câu hỏi thực tế](docs/research/practical-questions.md). Các câu trả lời có số liệu được lưu tại [answers.md](practical_results/sensor_study_v1/answers.md), kèm bảng CSV, hình và manifest SHA-256. Checkpoint không được Git theo dõi; cần đủ hiện vật cục bộ để chạy xác minh toàn bộ ở chế độ inspect.
-
-[Hướng dẫn giải thích khi thuyết trình](docs/research/practical-presentation.md) kết nối kết quả với tình huống sử dụng và các câu hỏi phản biện.
-
-| Tài liệu | Nội dung |
-|---|---|
-| [Protocol thực nghiệm](docs/research/protocol.md) | Câu hỏi, giả thuyết, chia tập, cấu hình và quy tắc đánh giá |
-| [Tổng quan và dẫn chứng](docs/research/literature-matrix.md) | Công trình liên quan và vị trí bằng chứng trong nguồn |
-| [Đối chiếu với bài gốc](docs/research/original-vs-reproduction.md) | Khác biệt về dữ liệu, kiến trúc, tối ưu hóa và điều kiện so sánh |
-| [Nội dung Chương 1–3](report/ban_thao_chuong_1_3.md) | Vấn đề nghiên cứu, cơ sở lý thuyết và phân tích phương pháp gốc |
-| [Thiết kế và kết quả thực nghiệm](report/chuong_4_5_ket_qua.md) | Kết quả từng seed, phân tích lỗi, giả thuyết và hạn chế |
-
-## Phạm vi diễn giải kết quả
-
-Thực nghiệm sử dụng một dataset, một cách chia validation theo người và ba seed cho mỗi cấu hình. Kết quả không trực tiếp chứng minh hiệu quả trên thiết bị, vị trí đeo hoặc bối cảnh khác. Baseline lớp phổ biến nhất là mốc so sánh tối thiểu, không đại diện cho các phương pháp truyền thống mạnh như SVM.
-
-Chênh lệch với kết quả của Ronao & Cho cần được xem xét cùng khác biệt về số kênh, kiến trúc, số mẫu huấn luyện và quy trình tối ưu hóa. Các kết quả giữa hai thiết lập không phải phép so sánh trong điều kiện hoàn toàn tương đương.
+---
 
 ## Tài liệu tham khảo
 
-1. Ronao, C. A., & Cho, S.-B. (2016). *Human activity recognition with smartphone sensors using deep learning neural networks*. Expert Systems with Applications, 59, 235–244. [DOI: 10.1016/j.eswa.2016.04.032](https://doi.org/10.1016/j.eswa.2016.04.032).
-2. Anguita, D., Ghio, A., Oneto, L., Parra, X., & Reyes-Ortiz, J. L. (2013). *A Public Domain Dataset for Human Activity Recognition Using Smartphones*. ESANN, 437–442. [Toàn văn](https://www.esann.org/sites/default/files/proceedings/legacy/es2013-84.pdf).
+1. Anguita, D., Ghio, A., Oneto, L., Parra, X., & Reyes-Ortiz, J. L. (2013). *A Public Domain Dataset for Human Activity Recognition Using Smartphones*. ESANN, 437–442.
+2. Oluwalade, B., Neela, S., Wawira, J., Adejumo, T., & Purkayastha, S. (2021). *Human Activity Recognition using Deep Learning Models on Smartphones and Smartwatches Sensor Data*. arXiv:2103.03836v1.
 3. Ordóñez, F. J., & Roggen, D. (2016). *Deep Convolutional and LSTM Recurrent Neural Networks for Multimodal Wearable Activity Recognition*. Sensors, 16(1), 115. [DOI: 10.3390/s16010115](https://doi.org/10.3390/s16010115).
-4. Zhang, S., et al. (2022). *Deep Learning in Human Activity Recognition with Wearable Sensors: A Review on Advances*. Sensors, 22(4), 1476. [DOI: 10.3390/s22041476](https://doi.org/10.3390/s22041476).
+4. Ronao, C. A., & Cho, S.-B. (2016). *Human activity recognition with smartphone sensors using deep learning neural networks*. Expert Systems with Applications, 59, 235–244. [DOI: 10.1016/j.eswa.2016.04.032](https://doi.org/10.1016/j.eswa.2016.04.032).
+5. Zhang, S., et al. (2022). *Deep Learning in Human Activity Recognition with Wearable Sensors: A Review on Advances*. Sensors, 22(4), 1476. [DOI: 10.3390/s22041476](https://doi.org/10.3390/s22041476).
