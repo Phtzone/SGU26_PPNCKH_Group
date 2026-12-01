@@ -1,10 +1,7 @@
-"""Build a 15-slide, 20-minute storytelling PowerPoint deck in the airy Mint-Teal modern style.
+"""Build a 16-slide, 20-minute Mint-Teal PowerPoint deck written in clear, everyday Vietnamese.
 
-Inspired by modern tech/medical-AI presentation aesthetics:
-- Bright mint-white canvas (#F3FCFB / #FFFFFF) with subtle soft-teal geometric accents
-- Vibrant Emerald-Teal (#0D9488 / #0E9F9A) primary + Deep Teal (#0F5C63) headers + Warm Coral (#DC4A17) highlights
-- Diverse layouts: Airy Cover, Numbered 01/02/03 Cards, 4-Node Horizontal Timeline, Hero Top-Band + Floating Cards,
-  Big Vertical KPI Pillars, Chart + Insight Splits, 2x2 Validity Grid, and matching Airy Thank-You Slide.
+Designed so even non-technical listeners immediately understand every slide, while keeping
+all exact verified numbers from Protocol 1.0, Sensor Study, and Protocol 2.0 intact.
 
 Output: report/Slide_Thuyet_Trinh_HAR_CNN_20p.pptx
 """
@@ -20,18 +17,19 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT_PPTX = ROOT / "report" / "Slide_Thuyet_Trinh_HAR_CNN_20p.pptx"
 
 FIG_RPT = ROOT / "report" / "figures"
+FIG_SWD = ROOT / "report" / "figures_swd"
 FIG_RES = ROOT / "results" / "figures"
 FIG_V2 = ROOT / "results_academic_v2" / "figures"
 
 # Mint-Teal Modern Palette
-TEAL_MAIN = RGBColor(0x0E, 0x9F, 0x9A)     # Vibrant signature teal
-TEAL_DARK = RGBColor(0x0A, 0x5C, 0x63)     # Deep teal for strong titles/headers
-TEAL_LIGHT = RGBColor(0xD5, 0xF5, 0xF2)    # Soft mint pill/circle fill
-TEAL_SOFT = RGBColor(0xEA, 0xFA, 0xF8)     # Very light mint card tint
-BG_CANVAS = RGBColor(0xF4, 0xFC, 0xFB)     # Bright airy mint-white canvas
-GHOST_NUM = RGBColor(0xC6, 0xEC, 0xE8)     # Subtle big ghost numbers (01, 02, 03)
-CORAL = RGBColor(0xD9, 0x47, 0x01)         # Warm alert/plot-twist accent
-CORAL_SOFT = RGBColor(0xFF, 0xF4, 0xED)    # Soft warm tint for error callouts
+TEAL_MAIN = RGBColor(0x0E, 0x9F, 0x9A)
+TEAL_DARK = RGBColor(0x0A, 0x5C, 0x63)
+TEAL_LIGHT = RGBColor(0xD5, 0xF5, 0xF2)
+TEAL_SOFT = RGBColor(0xEA, 0xFA, 0xF8)
+BG_CANVAS = RGBColor(0xF4, 0xFC, 0xFB)
+GHOST_NUM = RGBColor(0xC6, 0xEC, 0xE8)
+CORAL = RGBColor(0xD9, 0x47, 0x01)
+CORAL_SOFT = RGBColor(0xFF, 0xF4, 0xED)
 AMBER = RGBColor(0xB4, 0x53, 0x09)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 TEXT_DARK = RGBColor(0x1E, 0x29, 0x3B)
@@ -49,7 +47,6 @@ def set_bg(slide, color=BG_CANVAS):
 
 
 def add_decor_blobs(slide, cover_mode=False):
-    """Add subtle airy mint-teal decorative circles in background corners (no overlap with text)."""
     if cover_mode:
         c1 = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(-1.8), Inches(-1.6), Inches(5.2), Inches(5.2))
         c1.fill.solid()
@@ -158,11 +155,8 @@ def add_numbered_card(slide, left, top, width, height, num_str, title, body, acc
     card.line.color.rgb = BORDER_MINT
     card.line.width = Pt(1.2)
 
-    # Big subtle ghost number at top-right (signature look from reference)
     add_textbox(slide, left + width - 1.15, top + 0.08, 1.0, 0.72, num_str, size=34, bold=True, color=GHOST_NUM, align=PP_ALIGN.RIGHT)
-    # Circular icon badge at top-left
     add_circle_badge(slide, left + 0.22, top + 0.20, 0.50, num_str, bg=accent, fg=WHITE, size=13)
-    # Title & Body
     add_textbox(slide, left + 0.22, top + 0.82, width - 0.44, 0.55, title, size=14.5, bold=True, color=TEAL_DARK)
     add_textbox(slide, left + 0.22, top + 1.38, width - 0.44, height - 1.52, body, size=12.5, color=TEXT_DARK, line_spacing=1.28)
 
@@ -174,8 +168,8 @@ def add_clean_card(slide, left, top, width, height, title, body, accent=TEAL_MAI
     card.fill.fore_color.rgb = fill_color
     card.line.color.rgb = BORDER_MINT if accent != CORAL else RGBColor(0xFD, 0xBA, 0x74)
     card.line.width = Pt(1.2)
-    # Left thin vertical accent pill
-    bar = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left + 0.14), Inches(top + 0.18), Inches(0.08), Inches(0.32))
+
+    bar = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left + 0.14), Inches(top + 0.16), Inches(0.08), Inches(0.32))
     bar.fill.solid()
     bar.fill.fore_color.rgb = accent
     bar.line.fill.background()
@@ -218,7 +212,6 @@ def add_kpi_pillar(slide, left, top, width, height, value, title, sub="", filled
 
 
 def add_picture_card(slide, img_path, left, top, width, height, pad=0.10):
-    """Place a crisp white rounded frame behind an aspect-ratio-preserved figure."""
     frame = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
     frame.adjustments[0] = 0.03
     frame.fill.solid()
@@ -243,7 +236,7 @@ def add_table(slide, left, top, width, height, headers, rows, font_size=11.2, co
         for i, cw in enumerate(col_widths):
             tbl.columns[i].width = Inches(cw)
 
-    def fmt_cell(cell, text, is_hdr=False, bold=False, align=PP_ALIGN.CENTER, bg=None, fg=None):
+    def fmt_cell(cell, text, is_hdr=False, bold=False, align=PP_ALIGN.CENTER, bg=None):
         cell.vertical_anchor = MSO_ANCHOR.MIDDLE
         if bg:
             cell.fill.solid()
@@ -255,15 +248,14 @@ def add_table(slide, left, top, width, height, headers, rows, font_size=11.2, co
         r.font.name = FONT
         r.font.size = Pt(font_size)
         r.font.bold = is_hdr or bold
-        r.font.color.rgb = fg if fg else (WHITE if is_hdr else TEXT_DARK)
+        r.font.color.rgb = WHITE if is_hdr else TEXT_DARK
 
     for ci, h in enumerate(headers):
         fmt_cell(tbl.cell(0, ci), h, is_hdr=True, bg=TEAL_DARK)
     for ri, rdata in enumerate(rows):
         row_bg = WHITE if ri % 2 == 0 else TEAL_SOFT
-        fg_override = None
         is_hl = False
-        if "RBF-SVM" in str(rdata[0]):
+        if "SVM" in str(rdata[0]):
             row_bg = CORAL_SOFT
             is_hl = True
         elif "CNN-B" in str(rdata[0]):
@@ -271,7 +263,7 @@ def add_table(slide, left, top, width, height, headers, rows, font_size=11.2, co
             is_hl = True
         for ci, val in enumerate(rdata):
             al = PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER
-            fmt_cell(tbl.cell(ri + 1, ci), val, bold=is_hl and ci in (0, 2, 3), align=al, bg=row_bg, fg=fg_override)
+            fmt_cell(tbl.cell(ri + 1, ci), val, bold=is_hl and ci in (0, 2, 3), align=al, bg=row_bg)
     return tbl_shape
 
 
@@ -279,19 +271,16 @@ def add_chrome(slide, slide_num, total, badge, title, notes_text):
     set_bg(slide, BG_CANVAS)
     add_decor_blobs(slide, cover_mode=False)
 
-    # Top thin teal accent bar
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.08))
     bar.fill.solid()
     bar.fill.fore_color.rgb = TEAL_MAIN
     bar.line.fill.background()
 
-    # Pill badge + Action title
     add_pill(slide, 0.55, 0.22, 4.75, 0.30, badge.upper(), bg=TEAL_LIGHT, fg=TEAL_DARK, size=9.5, bold=True)
     add_textbox(slide, 0.55, 0.56, 12.23, 0.58, title, size=20.5, bold=True, color=TEAL_DARK)
 
-    # Footer
     add_textbox(slide, 0.55, 7.12, 9.5, 0.28,
-                "Khoa Toán - Ứng dụng • Trường Đại học Sài Gòn  |  Nhận dạng hoạt động con người bằng 1D CNN",
+                "Khoa Toán - Ứng dụng • Trường Đại học Sài Gòn  |  Nhận biết hoạt động con người từ điện thoại",
                 size=9.5, color=TEXT_MUTED)
     add_pill(slide, 11.95, 7.10, 0.85, 0.28, f"{slide_num} / {total}", bg=TEAL_LIGHT, fg=TEAL_DARK, size=9.5, bold=True)
 
@@ -306,13 +295,12 @@ def main():
     TOTAL = 16
 
     # =========================================================================
-    # SLIDE 1: AIRY MINT-TEAL COVER (Matching reference Cover Slide)
+    # SLIDE 1: COVER
     # =========================================================================
     s1 = prs.slides.add_slide(blank)
     set_bg(s1, WHITE)
     add_decor_blobs(s1, cover_mode=True)
 
-    # Subtle top teal strip
     top_s = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.10))
     top_s.fill.solid()
     top_s.fill.fore_color.rgb = TEAL_MAIN
@@ -320,16 +308,15 @@ def main():
 
     add_textbox(s1, 1.0, 0.95, 11.33, 0.38, "TRƯỜNG ĐẠI HỌC SÀI GÒN", size=14, bold=True, color=TEAL_MAIN, align=PP_ALIGN.CENTER)
     add_textbox(s1, 1.0, 1.32, 11.33, 0.35, "KHOA TOÁN - ỨNG DỤNG  •  PHƯƠNG PHÁP NGHIÊN CỨU KHOA HỌC TRONG KHOA HỌC DỮ LIỆU",
-                size=11.5, bold=False, color=TEXT_MUTED, align=PP_ALIGN.CENTER)
+                size=11.5, color=TEXT_MUTED, align=PP_ALIGN.CENTER)
 
-    add_textbox(s1, 0.8, 2.05, 11.73, 1.05, "NHẬN DẠNG HOẠT ĐỘNG CON NGƯỜI", size=38, bold=True, color=TEAL_MAIN, align=PP_ALIGN.CENTER)
-    add_textbox(s1, 0.8, 3.00, 11.73, 0.72, "TỪ CẢM BIẾN ĐIỆN THOẠI BẰNG 1D CNN", size=27, bold=True, color=TEAL_DARK, align=PP_ALIGN.CENTER)
+    add_textbox(s1, 0.8, 2.05, 11.73, 1.05, "ĐIỆN THOẠI CÓ ĐOÁN ĐƯỢC", size=38, bold=True, color=TEAL_MAIN, align=PP_ALIGN.CENTER)
+    add_textbox(s1, 0.8, 3.00, 11.73, 0.72, "BẠN ĐANG LÀM GÌ KHÔNG?", size=30, bold=True, color=TEAL_DARK, align=PP_ALIGN.CENTER)
 
     add_textbox(s1, 1.5, 3.92, 10.33, 0.85,
-                "Nhìn lại quá trình tái hiện có kiểm soát Ronao & Cho (2016):\nChỗ nào 1D CNN làm rất tốt, chỗ nào còn yếu, và vì sao lại như thế?",
+                "Thử dạy mạng AI 1D CNN đọc tín hiệu cảm biến (theo Ronao & Cho, 2016):\nChỗ nào máy làm rất tốt, chỗ nào hay đoán nhầm, và vì sao lại như thế?",
                 size=15, italic=True, color=TEXT_MUTED, align=PP_ALIGN.CENTER)
 
-    # Center pill badge (exact signature detail from reference cover!)
     add_pill(s1, 3.65, 5.25, 6.03, 0.52,
              "Trình bày  |  Nhóm nghiên cứu Khoa học Dữ liệu — 2026",
              bg=WHITE, fg=TEAL_DARK, size=12.5, bold=True, border=TEAL_MAIN)
@@ -339,514 +326,514 @@ def main():
                 size=11.5, color=TEXT_MUTED, align=PP_ALIGN.CENTER)
 
     s1.notes_slide.notes_text_frame.text = (
-        "[0:00 - 1:00] Mở đầu (Hook):\n"
-        "- Chiếc điện thoại bên hông mỗi người luôn mang gia tốc kế và con quay hồi chuyển.\n"
-        "- Câu hỏi đặt ra: Một mạng 1D CNN gọn nhẹ có thể thay thế 561 đặc trưng thủ công để nhận dạng hoạt động trên NGƯỜI DÙNG HOÀN TOÀN MỚI không?\n"
-        "- Hôm nay nhóm kể lại toàn bộ hành trình điều tra khoa học có khóa SHA-256 trước khi chạm vào tập test."
+        "[0:00 - 1:00] Mở đầu gần gũi:\n"
+        "- Xin chào quý Thầy Cô và các bạn. Hầu như ai ở đây cũng có một chiếc điện thoại bên người.\n"
+        "- Bên trong điện thoại luôn có sẵn cảm biến đo chuyển động và độ nghiêng. Câu hỏi rất đời thường là: chỉ cần nhìn vào tín hiệu rung lắc đó, liệu một mô hình AI gọn nhẹ có đoán được mình đang đi bộ, leo cầu thang, ngồi hay nằm — kể cả trên NGƯỜI HOÀN TOÀN MỚI không?\n"
+        "- Hôm nay nhóm không chỉ mang lên vài con số đẹp, mà kể lại thật thà chuyện gì xảy ra khi bắt tay vào làm."
     )
 
     # =========================================================================
-    # SLIDE 2: 3 NUMBERED CARDS (01 / 02 / 03 — Matching Row 1 Col 2!)
+    # SLIDE 2: 3 NUMBERED CARDS
     # =========================================================================
     s2 = prs.slides.add_slide(blank)
     add_chrome(
         s2, 2, TOTAL,
-        "1. Đặt vấn đề & Bài gốc",
-        "Từ công trình Ronao & Cho (2016) đến 5 câu hỏi điều tra khoa học",
-        "[1:00 - 2:30]\n"
-        "- 01: Bối cảnh UCI HAR (30 người, 6 hoạt động, cửa sổ 2,56 giây @ 50Hz).\n"
-        "- 02: Công trình nền tảng Ronao & Cho (2016): CNN+MLP 94,79%, tFFT+CNN 95,75%, HCF+SVM 94,61%.\n"
-        "- 03: Phạm vi tái hiện một phần của nhóm & 5 câu hỏi nghiên cứu RQ1–RQ5, 4 giả thuyết H1–H4."
+        "1. Câu chuyện bắt đầu từ đâu?",
+        "Từ bài báo gốc năm 2016 đến 5 câu hỏi rất thực tế của nhóm",
+        "[1:00 - 2:15]\n"
+        "- Nhóm dùng bộ dữ liệu công khai UCI HAR: 30 người đeo điện thoại bên eo và thực hiện 6 hoạt động hằng ngày.\n"
+        "- Bài báo gốc của Ronao & Cho (2016) cho thấy AI (1D CNN) có thể tự nhìn sóng tín hiệu mà đoán đúng tới 94,8%–95,8%.\n"
+        "- Nói thật ngay từ đầu: nhóm không sao chép y hệt bản gốc mà dựng một phiên bản gọn nhẹ hơn, để tự kiểm tra 5 câu hỏi: máy làm tốt tới đâu, hay sai chỗ nào, làm phức tạp hơn có tốt hơn không, và so với cách làm truyền thống thì sao?"
     )
     add_numbered_card(
         s2, 0.55, 1.38, 3.88, 5.42, "01",
-        "Bài toán HAR & Dữ liệu",
-        "• Nhận dạng 6 hoạt động: Đi bộ, Lên/Xuống cầu thang, Ngồi, Đứng, Nằm.\n\n"
-        "• Bộ dữ liệu UCI HAR (Anguita et al., 2013): 30 người tham gia, smartphone đeo tại eo.\n\n"
-        "• Cửa sổ trượt 128 mẫu (2,56 giây @ 50 Hz, chồng lấn 50%), 9 kênh tín hiệu cảm biến.\n\n"
-        "• Thách thức lớn nhất: Khái quát hóa sang người chưa từng xuất hiện khi huấn luyện.",
+        "Bài toán hằng ngày",
+        "• 6 hoạt động: Đi bộ, Lên/Xuống cầu thang, Ngồi, Đứng, Nằm.\n\n"
+        "• Dữ liệu UCI HAR: 30 người, mỗi đoạn đo 2,56 giây.\n\n"
+        "• Cái khó: Phải đoán đúng cả trên người hoàn toàn mới.",
         accent=TEAL_MAIN
     )
     add_numbered_card(
         s2, 4.72, 1.38, 3.88, 5.42, "02",
-        "Công trình nền tảng (2016)",
-        "• Ronao & Cho (2016) tiên phong dùng 1D CNN học đặc trưng phân cấp từ tín hiệu cảm biến.\n\n"
-        "• Mốc công bố gốc (Bảng 5):\n"
-        "  - CNN+MLP (6 kênh, SGD): 94,79%\n"
-        "  - tFFT+CNN (miền tần số): 95,75%\n"
-        "  - HCF+SVM (561 đặc trưng): 94,61%\n\n"
-        "• Tái hiện một phần: Nhóm dùng 9 kênh có sẵn, CNN gọn (GAP + Adam) và công khai toàn bộ khác biệt.",
+        "Bài báo gốc (2016)",
+        "• Ronao & Cho dùng 1D CNN tự học dấu hiệu chuyển động.\n\n"
+        "• Mốc công bố gốc:\n"
+        "  - CNN lớn: 94,79%\n"
+        "  - Thêm tần số (tFFT): 95,75%\n"
+        "  - SVM truyền thống: 94,61%\n\n"
+        "• Nhóm dựng bản gọn hơn, không cố ép điểm.",
         accent=TEAL_DARK
     )
     add_numbered_card(
         s2, 8.89, 1.38, 3.89, 5.42, "03",
-        "5 Câu hỏi & 4 Giả thuyết",
-        "• RQ1: Vì sao 1D CNN phù hợp tín hiệu cảm biến?\n\n"
-        "• RQ2 / H1: CNN-B vượt baseline lớp phổ biến trên người mới?\n\n"
-        "• RQ3 / H2: Lỗi tập trung ở đâu? Vì sao nhầm Ngồi–Đứng?\n\n"
-        "• RQ4 / H3: Sâu hơn (CNN-A→B→C) có thực sự tốt hơn?\n\n"
-        "• RQ5 / H4: 1D CNN đứng ở đâu so với 561 đặc trưng thủ công (RF & RBF-SVM)?",
-        accent=CORAL, fill_color=WHITE
+        "5 Câu hỏi cần trả lời",
+        "1. Vì sao 1D CNN hợp tín hiệu cảm biến?\n\n"
+        "2. Có thắng mốc đoán bừa trên người mới?\n\n"
+        "3. Máy hay nhầm việc nào nhất?\n\n"
+        "4. Làm mạng nặng hơn có giỏi hơn?\n\n"
+        "5. So với 561 chỉ số tính sẵn thì sao?",
+        accent=CORAL
     )
 
     # =========================================================================
-    # SLIDE 3: SMARTPHONE IMU SENSOR SETUP (NEW VISUAL SLIDE!)
+    # SLIDE 3: SMARTPHONE IMU SENSOR SETUP
     # =========================================================================
-    s_imu = prs.slides.add_slide(blank)
+    s3_imu = prs.slides.add_slide(blank)
     add_chrome(
-        s_imu, 3, TOTAL,
-        "1. Thiết bị & Cảm biến (UCI HAR)",
-        "Cận cảnh thiết bị thu thập tín hiệu: Smartphone đeo tại eo & cảm biến MEMS IMU 50 Hz",
-        "[2:15 - 3:05] Thiết bị & Cảm biến:\n"
-        "- Để mọi người dễ hình dung dữ liệu đến từ đâu: mỗi người tham gia đeo một chiếc smartphone cố định bên eo.\n"
-        "- Bên trong điện thoại có chip MEMS IMU tích hợp hai cảm biến chính lấy mẫu 50 lần mỗi giây (50 Hz).\n"
-        "- Mũi tên xanh là gia tốc kế 3 trục X, Y, Z — vừa đo lực chuyển động cơ thể, vừa bắt hướng trọng lực (từ đây UCI HAR tách thành 6 kênh: 3 kênh gia tốc tổng và 3 kênh gia tốc cơ thể).\n"
-        "- Mũi tên cam xoay quanh các trục là con quay hồi chuyển 3 trục — đo tốc độ xoay (3 kênh vận tốc góc).\n"
-        "- Ghép lại ta có đúng 9 kênh đầu vào. Nhìn hình này mọi người cũng sẽ dễ hiểu vì sao chút nữa Ngồi với Đứng lại dễ nhầm: khi đứng yên hay ngồi yên, chuyển động gần bằng 0, mô hình chỉ còn bám vào góc nghiêng trọng lực."
+        s3_imu, 3, TOTAL,
+        "1. Thiết bị thu tín hiệu trông ra sao?",
+        "Mỗi người đeo điện thoại bên eo — 2 cảm biến ghi lại 50 lần mỗi giây",
+        "[2:15 - 3:05]\n"
+        "- Để mọi người không học chuyên ngành cũng hình dung được ngay: mỗi người tham gia đeo một chiếc điện thoại cố định bên eo.\n"
+        "- Bên trong có 2 cảm biến tí hon đo 50 lần mỗi giây:\n"
+        "  • Mũi tên xanh là Gia tốc kế: đo độ rung lắc tới-lui, trái-phải, lên-xuống và cả lực hút trái đất (giúp biết điện thoại đang đứng hay nằm ngang).\n"
+        "  • Mũi tên cam xoay vòng là Con quay hồi chuyển: đo xem cơ thể đang xoay hay nghiêng nhanh cỡ nào.\n"
+        "- Nhìn hình này mọi người sẽ dễ hiểu luôn chuyện sắp xảy ra: khi ngồi yên hay đứng yên, người không rung lắc mấy, điện thoại gần như chỉ dựa vào góc nghiêng."
     )
-    add_picture_card(s_imu, FIG_RPT / "smartphone_imu_setup.png", 0.55, 1.32, 12.23, 4.30)
+    add_picture_card(s3_imu, FIG_RPT / "smartphone_imu_setup.png", 0.55, 1.32, 12.23, 4.30)
     add_clean_card(
-        s_imu, 0.55, 5.76, 5.95, 1.22,
-        "Gia tốc kế 3 trục (Accelerometer — X, Y, Z)",
-        "Đo gia tốc tuyến tính + thành phần trọng lực → UCI HAR cung cấp 6 kênh: 3 kênh gia tốc tổng (total_acc) & 3 kênh gia tốc cơ thể (body_acc).",
+        s3_imu, 0.55, 5.76, 5.95, 1.22,
+        "Gia tốc kế 3 chiều (Mũi tên xanh: X, Y, Z)",
+        "Đo độ rung lắc khi di chuyển + hướng lực hút trái đất (trọng lực). Bộ dữ liệu tách thành 6 dòng số đo: 3 dòng tổng & 3 dòng riêng chuyển động.",
         accent=TEAL_MAIN, title_size=12.0, body_size=11.0
     )
     add_clean_card(
-        s_imu, 6.80, 5.76, 5.98, 1.22,
-        "Con quay hồi chuyển 3 trục (Gyroscope — X, Y, Z)",
-        "Đo vận tốc góc xoay quanh 3 trục → 3 kênh vận tốc góc (body_gyro). Tổng cộng 9 kênh × 128 mẫu (2,56 giây @ 50 Hz).",
+        s3_imu, 6.80, 5.76, 5.98, 1.22,
+        "Con quay hồi chuyển 3 chiều (Mũi tên cam)",
+        "Đo tốc độ xoay, nghiêng của cơ thể quanh 3 trục (3 dòng số đo). Ghép chung ta có 9 dòng tín hiệu ghi 50 lần/giây.",
         accent=CORAL, fill_color=CORAL_SOFT, title_size=12.0, body_size=11.0
     )
 
     # =========================================================================
-    # SLIDE 4: 4-NODE HORIZONTAL TIMELINE (Matching Row 4 Col 3!)
+    # SLIDE 4: 4-NODE HORIZONTAL TIMELINE
     # =========================================================================
-    s3 = prs.slides.add_slide(blank)
+    s4_tl = prs.slides.add_slide(blank)
     add_chrome(
-        s3, 5, TOTAL,
-        "2. Lộ trình điều tra khoa học",
-        "4 chặng kiểm chứng chặt chẽ: Từ tái hiện khóa SHA-256 đến giải phẫu hộp đen",
-        "[2:30 - 3:45]\n"
-        "- Trình bày tổng quan mạch câu chuyện 4 bước để hội đồng nắm toàn cảnh trước khi đi vào chi tiết.\n"
-        "- Nhấn mạnh: Protocol 1.0 (results/) bất biến; Protocol 2.0 (results_academic_v2/) độc lập hoàn toàn."
+        s4_tl, 4, TOTAL,
+        "2. Nhóm đã làm những gì?",
+        "4 chặng làm việc rõ ràng: Từ giữ đề thi sạch đến soi tận bên trong máy",
+        "[3:05 - 4:10]\n"
+        "- Toàn bộ câu chuyện hôm nay đi qua đúng 4 chặng.\n"
+        "- Chặng 1: Chia dữ liệu công bằng để máy không thể gian lận hay 'học tủ'.\n"
+        "- Chặng 2: Dạy 3 phiên bản AI từ đơn giản đến phức tạp, niêm phong lại rồi mới cho thi thật 1 lần.\n"
+        "- Chặng 3: Điểm trung bình nhìn tưởng ổn (91,5%), nhưng mở chi tiết ra thì lộ 2 điểm yếu rất rõ.\n"
+        "- Chặng 4: Mở 'hộp đen' xem bên trong máy đang nhìn thấy gì, rồi đặt so sánh sòng phẳng với các thuật toán truyền thống."
     )
-    # Horizontal timeline track
-    track = s3.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(1.4), Inches(2.08), Inches(10.5), Inches(0.06))
+    track = s4_tl.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(1.4), Inches(2.08), Inches(10.5), Inches(0.06))
     track.fill.solid()
     track.fill.fore_color.rgb = TEAL_MAIN
     track.line.fill.background()
 
     milestones = [
-        ("01", "Chặng 1", "Kiểm soát dữ liệu\n(Zero Leakage)",
-         "• 30 người → chia tách tuyệt đối:\n  17 Fit-train | 4 Val | 9 Test\n• 9 kênh (128 × 9, 50 Hz)\n• Z-score chỉ fit trên Fit-train\n• Kiểm tra 0 người trùng nhau", TEAL_DARK),
-        ("02", "Chặng 2", "Protocol 1.0 (E1–E2)\nKhóa SHA-256",
-         "• Huấn luyện CNN-A / B / C × 3 seed\n• Chọn CNN-B theo Validation\n• Khóa protocol_lock.json\n• Chấm Test đúng 1 đợt duy nhất:\n  CNN-B đạt 91,53% | F1 0,9161", TEAL_MAIN),
-        ("03", "Chặng 3", "Phát hiện 2 điểm mù\n& Đặt nghi vấn",
-         "• 74–78% lỗi là Ngồi ↔ Đứng\n• Phân hóa theo người cực rộng:\n  ID 10: 71,88% vs ID 24: 99,91%\n• Khảo sát 5 nhóm cảm biến\n→ Lỗi do dữ liệu hay biểu diễn?", AMBER),
-        ("04", "Chặng 4", "Protocol 2.0 (E3–E5)\nGiải phẫu & Phản biện",
-         "• E5: t-SNE 128D & ECE (0,0318)\n  → Chồng lấn & Subject shift\n• E3: 561 HCF (RF 92,0%, SVM 95,4%)\n  → Cứu ID 10 lên 90,14%\n• E4a: McNemar & Wilcoxon", CORAL),
+        ("01", "Chặng 1", "Chia dữ liệu công bằng\n(Không học tủ)",
+         "• 30 người tách riêng hoàn toàn:\n  17 người dạy máy\n  4 người chọn máy\n  9 người để thi thật\n• Không dùng chung người giữa các tập", TEAL_DARK),
+        ("02", "Chặng 2", "Dạy 3 mức AI\n& Niêm phong đề thi",
+         "• Thử 3 mạng CNN (nhẹ → nặng)\n• Chọn CNN-B trước khi thi thật\n• Niêm phong mã kiểm chứng\n• Thi thật đúng 1 lần:\n  Đoán đúng 91,53%", TEAL_MAIN),
+        ("03", "Chặng 3", "Lộ ra 2 điểm yếu\n& Đặt câu hỏi",
+         "• 3/4 lỗi rơi vào Ngồi ↔ Đứng\n• Người ID 24 đúng 99,9%,\n  nhưng người ID 10 chỉ 71,9%\n• Thử bỏ bớt từng cảm biến\n→ Do dữ liệu lỗi hay do máy?", AMBER),
+        ("04", "Chặng 4", "Soi bên trong máy\n& Đọ sức truyền thống",
+         "• Vẽ bản đồ 'góc nhìn của máy'\n• Đo xem máy có 'tự tin sai' không\n• Đọ với Random Forest & SVM\n  (SVM đạt 95,35%, kéo ID 10 lên 90%)\n• Kiểm tra độ chắc chắn số liệu", CORAL),
     ]
     xs = [0.55, 3.68, 6.81, 9.94]
     for x, (num, tag, mtitle, mbody, col) in zip(xs, milestones):
-        add_pill(s3, x + 0.72, 1.38, 1.40, 0.30, tag.upper(), bg=TEAL_LIGHT, fg=col, size=9.5, bold=True)
-        add_circle_badge(s3, x + 1.14, 1.80, 0.58, num, bg=col, fg=WHITE, size=14)
-        add_clean_card(s3, x, 2.65, 2.84, 3.60, mtitle, mbody, accent=col, title_size=12.5, body_size=11.5)
+        add_pill(s4_tl, x + 0.72, 1.38, 1.40, 0.30, tag.upper(), bg=TEAL_LIGHT, fg=col, size=9.5, bold=True)
+        add_circle_badge(s4_tl, x + 1.14, 1.80, 0.58, num, bg=col, fg=WHITE, size=14)
+        add_clean_card(s4_tl, x, 2.65, 2.84, 3.60, mtitle, mbody, accent=col, title_size=12.5, body_size=11.5)
 
-    add_pill(s3, 1.25, 6.45, 10.83, 0.42,
-             "Nguyên tắc bất biến: Mọi tệp trong results/ (Protocol 1.0) được giữ nguyên & xác minh bằng har_project verify (state = verified).",
+    add_pill(s4_tl, 1.15, 6.45, 11.03, 0.42,
+             "Nguyên tắc giữ suốt bài: Kết quả thi lần đầu được niêm phong nguyên vẹn; mọi phần kiểm tra sâu chạy ra thư mục riêng.",
              bg=TEAL_SOFT, fg=TEAL_DARK, size=11, bold=True, border=BORDER_MINT)
 
     # =========================================================================
-    # SLIDE 4: ZERO LEAKAGE & PROTOCOL LOCK
+    # SLIDE 5: FAIR SPLIT & ANTI-CHEATING
     # =========================================================================
-    s4 = prs.slides.add_slide(blank)
+    s5_split = prs.slides.add_slide(blank)
     add_chrome(
-        s4, 5, TOTAL,
-        "3. Kỷ luật chống rò rỉ dữ liệu",
-        "Tách người tuyệt đối 17 / 4 / 9 và khóa SHA-256 trước khi chấm tập Test",
-        "[3:45 - 5:15]\n"
-        "- Vì cửa sổ trượt chồng lấn 50%, chia ngẫu nhiên sẽ gây rò rỉ dữ liệu nghiêm trọng.\n"
-        "- Nhóm giữ nguyên 9 người Test chính thức, tách cố định 4 người Validation (ID 5, 11, 19, 26), còn lại 17 người Fit-train.\n"
-        "- Mọi chuẩn hóa Z-score chỉ fit trên Fit-train; khóa protocol_lock.json trước khi chạy Test 1 lần."
+        s5_split, 5, TOTAL,
+        "3. Làm sao để máy không 'gian lận'?",
+        "Tách riêng hoàn toàn 17 người dạy – 4 người chọn – 9 người thi thật",
+        "[4:10 - 5:30]\n"
+        "- Nghe hơi buồn cười nhưng AI rất dễ 'học tủ' nếu mình chia dữ liệu không khéo. Các đoạn đo 2,56 giây nối đuôi và chồng lên nhau một nửa. Nếu trộn lẫn rồi chia ngẫu nhiên, máy học nửa đầu rồi thi nửa sau thì điểm dễ lên 98–99% nhưng là điểm ảo.\n"
+        "- Vì vậy nhóm tách cứng theo từng người: 17 người để dạy máy, 4 người để chọn phiên bản tốt nhất, và 9 người giữ kín hoàn toàn đến phút chót mới chấm điểm.\n"
+        "- Trước khi chấm 9 người thi thật, toàn bộ bài làm được niêm phong bằng mã kiểm chứng (SHA-256) để không ai chỉnh sửa ăn gian được."
     )
-    add_picture_card(s4, FIG_RES / "class_distribution.png", 0.55, 1.35, 7.10, 4.70)
-    add_textbox(s4, 0.55, 6.15, 7.10, 0.70,
-                "Phân bố 6 lớp trên 3 tập hoàn toàn không trùng người tham gia:\n"
-                "Fit-train: 17 người (5.982 cửa sổ)  •  Validation: 4 người (1.370)  •  Test: 9 người (2.947).",
+    add_picture_card(s5_split, FIG_SWD / "swd_01_class_distribution.png", 0.55, 1.35, 7.10, 4.70)
+    add_textbox(s5_split, 0.55, 6.15, 7.10, 0.70,
+                "Số đoạn đo của 6 hoạt động ở 3 nhóm người hoàn toàn khác nhau:\n"
+                "Dạy máy: 17 người (5.982 đoạn)  •  Chọn máy: 4 người (1.370)  •  Thi thật: 9 người (2.947).",
                 size=11.5, italic=True, color=TEXT_MUTED, align=PP_ALIGN.CENTER)
 
     add_clean_card(
-        s4, 7.90, 1.35, 4.88, 2.55,
-        "Vì sao phải tách theo người?",
-        "• Cửa sổ trượt chồng lấn 50%: nếu chia ngẫu nhiên, nửa đầu cửa sổ ở train và nửa sau ở test → điểm 98–99% ảo.\n"
-        "• Z-score (float64, σ ≥ 10⁻⁸) chỉ fit trên Fit-train rồi áp nguyên trạng lên Val và Test.",
+        s5_split, 7.90, 1.35, 4.88, 2.55,
+        "Vì sao không trộn lẫn rồi chia ngẫu nhiên?",
+        "• Các đoạn đo chồng lên nhau 50%: trộn lẫn nghĩa là máy đã nhìn thấy một nửa câu trả lời từ lúc học → điểm 98–99% ảo.\n"
+        "• Mọi bước đưa số liệu về cùng thang đo cũng chỉ tính trên 17 người dạy máy.",
         accent=TEAL_DARK, body_size=12.0
     )
     add_clean_card(
-        s4, 7.90, 4.10, 4.88, 2.75,
-        "Quy trình khóa protocol_lock.json",
-        "1. Huấn luyện 9 lượt CHỈ trên Fit-train & Val.\n"
-        "2. Chọn mô hình tốt nhất theo Val Macro-F1.\n"
-        "3. Ghi SHA-256 toàn bộ dữ liệu, mã & 9 checkpoint.\n"
-        "4. Chấm Test ĐÚNG 1 ĐỢT — chặn ghi đè bằng mã.\n"
-        "5. Kiểm chứng độc lập không chạy lại suy luận.",
+        s5_split, 7.90, 4.10, 4.88, 2.75,
+        "Quy trình niêm phong trước khi chấm điểm",
+        "1. Dạy máy chỉ dùng 17 người học & 4 người chọn.\n"
+        "2. Chọn ra phiên bản tốt nhất trước khi mở đề thi.\n"
+        "3. Niêm phong dữ liệu, mã nguồn & kết quả bằng mã khóa.\n"
+        "4. Chấm 9 người thi thật ĐÚNG 1 LẦN duy nhất.\n"
+        "5. Ai cũng có thể chạy lệnh kiểm tra lại tính trung thực.",
         accent=TEAL_MAIN, fill_color=TEAL_SOFT, body_size=12.0
     )
 
     # =========================================================================
-    # SLIDE 5: HERO TEAL BANNER + 3 FLOATING CARDS (Matching Row 1 Col 3!)
+    # SLIDE 6: 3 CNN ARCHITECTURES (HERO BANNER + 3 FLOATING CARDS)
     # =========================================================================
-    s5 = prs.slides.add_slide(blank)
+    s6_arch = prs.slides.add_slide(blank)
     add_chrome(
-        s5, 6, TOTAL,
-        "3. Thiết kế kiến trúc 1D CNN",
-        "Ba kiến trúc tăng dần độ sâu (CNN-A / B / C) trên cùng giao thức huấn luyện",
-        "[5:15 - 6:20]\n"
-        "- Thiết kế 3 cấu hình độ sâu: CNN-A (1 lớp Conv), CNN-B (2 lớp Conv), CNN-C (3 lớp Conv).\n"
-        "- Giữ cố định toàn bộ phần đầu ra (GAP → Dense 64 → Dropout 0.3 → Softmax 6), Adam 0.001, batch 64, 3 seed (42, 123, 2026)."
+        s6_arch, 6, TOTAL,
+        "3. Ba phiên bản AI nhóm đem ra thử",
+        "Thử 3 độ phức tạp (nhẹ → vừa → nặng) xem làm càng dày có càng giỏi không",
+        "[5:30 - 6:30]\n"
+        "- Mạng 1D CNN hoạt động khá dễ hiểu: nó trượt các 'kính lúp' dọc theo sóng tín hiệu để tự tìm nhịp bước chân hay độ nghiêng.\n"
+        "- Nhóm thử 3 phiên bản từ nhẹ đến nặng: CNN-A chỉ 1 lớp (~7.500 tham số), CNN-B 2 lớp (~36.000 tham số), và CNN-C 3 lớp (~85.500 tham số).\n"
+        "- Cả 3 đều được dạy công bằng như nhau, chạy lặp lại 3 lần (3 lượt gieo ngẫu nhiên) để tránh chuyện ăn may 1 lần. Trước khi thi thật, CNN-B đạt điểm cao nhất trên nhóm 4 người chọn nên được chọn làm đại diện."
     )
-    # Hero Teal Top Band
-    hero = s5.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.55), Inches(1.35), Inches(12.23), Inches(2.05))
+    hero = s6_arch.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.55), Inches(1.35), Inches(12.23), Inches(2.05))
     hero.adjustments[0] = 0.06
     hero.fill.solid()
     hero.fill.fore_color.rgb = TEAL_MAIN
     hero.line.fill.background()
 
-    add_textbox(s5, 0.85, 1.52, 11.6, 0.42,
-                "PHẦN PHÂN LOẠI & HUẤN LUYỆN DÙNG CHUNG CHO CẢ 3 KIẾN TRÚC",
+    add_textbox(s6_arch, 0.85, 1.52, 11.6, 0.42,
+                "CÁCH MẠNG AI ĐỌC TÍN HIỆU TỪ ĐẦU ĐẾN CUỐI (DÙNG CHUNG CHO CẢ 3 BẢN)",
                 size=13.5, bold=True, color=WHITE, align=PP_ALIGN.CENTER)
-    add_textbox(s5, 0.75, 2.02, 11.83, 0.48,
-                "Input (128 × 9)  →  [ Conv1D + ReLU + MaxPool ]  →  GlobalAveragePooling1D  →  Dense 64  →  Dropout 0,3  →  Softmax 6",
+    add_textbox(s6_arch, 0.75, 2.02, 11.83, 0.48,
+                "9 dòng tín hiệu (2,56 giây)  →  [ 1–3 tầng tìm mẫu sóng ]  →  Tóm gọn thông tin  →  Tránh học vẹt  →  Đoán 1 trong 6 hoạt động",
                 size=12.0, bold=True, color=RGBColor(0xE6, 0xFF, 0xFA), align=PP_ALIGN.CENTER)
 
-    # 3 Floating White Cards overlapping the bottom of the hero band!
     arch_cards = [
-        ("CNN-A", "7.494 tham số", "1 tầng tích chập\n\n• Conv1D (64, kernel 5)\n• MaxPooling1D (2)\n\nNhẹ nhất, tốc độ train nhanh (~29,4 giây/lượt trên CPU).", TEAL_DARK),
-        ("CNN-B  ★ ĐƯỢC CHỌN", "36.294 tham số", "2 tầng tích chập\n\n• Conv1D (64, kernel 5)\n• MaxPooling1D (2)\n• Conv1D (128, kernel 3)\n\nĐạt Val Macro-F1 cao nhất (0,9535) → khóa trước test.", TEAL_MAIN),
-        ("CNN-C", "85.574 tham số", "3 tầng tích chập\n\n• Conv1D (64, kernel 5)\n• MaxPooling1D (2)\n• Conv1D (128, k3) × 2\n\nGấp 2,4× tham số CNN-B, chậm gấp đôi (~71,8 giây/lượt).", CORAL),
+        ("CNN-A (Bản nhẹ)", "~7.500 tham số", "1 tầng tìm mẫu sóng\n\n• Cấu trúc đơn giản nhất\n• Học nhanh (~29 giây / lượt)\n\nDùng làm mốc xem mạng thật gọn làm được tới đâu.", TEAL_DARK),
+        ("CNN-B  ★ ĐƯỢC CHỌN", "~36.300 tham số", "2 tầng tìm mẫu sóng\n\n• Cân bằng giữa tốc độ và độ tinh\n• Học khoảng ~35 giây / lượt\n\nĐạt điểm cao nhất trên 4 người chọn → khóa trước khi thi thật.", TEAL_MAIN),
+        ("CNN-C (Bản nặng)", "~85.600 tham số", "3 tầng tìm mẫu sóng\n\n• Nặng gấp 2,4 lần CNN-B\n• Học lâu gấp đôi (~72 giây / lượt)\n\nThử xem tăng độ phức tạp có giúp đoán đúng hơn không.", CORAL),
     ]
     for idx, (name, params, desc, col) in enumerate(arch_cards):
         cx = 0.80 + idx * 4.02
-        c = s5.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(cx), Inches(2.75), Inches(3.72), Inches(3.35))
+        c = s6_arch.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(cx), Inches(2.75), Inches(3.72), Inches(3.35))
         c.adjustments[0] = 0.06
         c.fill.solid()
         c.fill.fore_color.rgb = WHITE
         c.line.color.rgb = col if idx == 1 else BORDER_MINT
         c.line.width = Pt(2.2 if idx == 1 else 1.2)
 
-        add_pill(s5, cx + 0.25, 2.95, 3.22, 0.38, name, bg=col, fg=WHITE, size=12, bold=True)
-        add_textbox(s5, cx + 0.20, 3.42, 3.32, 0.35, params, size=14, bold=True, color=TEAL_DARK, align=PP_ALIGN.CENTER)
-        add_textbox(s5, cx + 0.22, 3.82, 3.28, 2.15, desc, size=12, color=TEXT_DARK, line_spacing=1.25)
+        add_pill(s6_arch, cx + 0.25, 2.95, 3.22, 0.38, name, bg=col, fg=WHITE, size=12, bold=True)
+        add_textbox(s6_arch, cx + 0.20, 3.42, 3.32, 0.35, params, size=14, bold=True, color=TEAL_DARK, align=PP_ALIGN.CENTER)
+        add_textbox(s6_arch, cx + 0.22, 3.82, 3.28, 2.15, desc, size=12, color=TEXT_DARK, line_spacing=1.25)
 
-    add_pill(s5, 0.80, 6.32, 11.73, 0.44,
-             "Cấu hình chung: Adam (lr = 0,001)  •  Batch size = 64  •  Max 50 epochs  •  EarlyStopping (val_loss, patience 8)  •  3 seed: 42, 123, 2026",
+    add_pill(s6_arch, 0.80, 6.32, 11.73, 0.44,
+             "Chạy công bằng trên cùng máy tính CPU: Mỗi bản dạy lặp lại 3 lần (3 lượt khởi tạo khác nhau) và tự dừng sớm khi hết tiến bộ.",
              bg=TEAL_LIGHT, fg=TEAL_DARK, size=11, bold=True)
 
     # =========================================================================
-    # SLIDE 6: E1 & E2 RESULTS — BIG KPI PILLARS + CHART (Matching Row 3 Col 2!)
+    # SLIDE 7: E1 & E2 RESULTS
     # =========================================================================
-    s6 = prs.slides.add_slide(blank)
+    s7_res = prs.slides.add_slide(blank)
     add_chrome(
-        s6, 7, TOTAL,
-        "4. Kết quả chính (Protocol 1.0: E1–E2)",
-        "CNN-B đạt 91,53% trên 2.947 cửa sổ test — tăng độ sâu không cải thiện có ý nghĩa",
-        "[6:20 - 7:50]\n"
-        "- CNN-B vượt xa baseline lớp phổ biến (18,22%) → hỗ trợ H1.\n"
-        "- So sánh 3 độ sâu: CNN-B (91,53%) cao nhất, CNN-C (91,26%) nặng gấp 2,4 lần nhưng không tăng điểm.\n"
-        "- Kiểm định McNemar (p = 1,00 và 0,27) & Wilcoxon (p = 0,50 và 0,31) khẳng định chênh lệch giữa CNN-A/B/C KHÔNG có ý nghĩa thống kê."
+        s7_res, 7, TOTAL,
+        "4. Kết quả thi thật lần đầu",
+        "CNN-B đoán đúng 91,53% trên 9 người mới — bản nặng hơn (CNN-C) không giỏi hơn",
+        "[6:30 - 7:55]\n"
+        "- Khi chấm trên 9 người thi thật (2.947 đoạn đo): nếu chỉ đoán bừa theo hoạt động nhiều nhất (Nằm), chỉ đúng 18,22%. CNN-B đạt trung bình 91,53%.\n"
+        "- Điều thú vị là: bình thường ai cũng nghĩ mạng càng to, càng nhiều lớp sẽ càng giỏi. Nhưng thực tế CNN-C nặng gấp 2,4 lần và chạy lâu gấp đôi lại chỉ được 91,26%.\n"
+        "- Nhóm kiểm tra kỹ bằng thống kê (p từ 0,27 trở lên): sự chênh lệch giữa 3 bản quá nhỏ, không đủ để nói bản phức tạp hơn thực sự tốt hơn."
     )
-    add_kpi_pillar(s6, 0.55, 1.35, 2.85, 1.55, "91,53%", "CNN-B Test Accuracy", "± 0,45 điểm % (3 seed)", filled=True, accent=TEAL_MAIN)
-    add_kpi_pillar(s6, 3.60, 1.35, 2.85, 1.55, "0,9161", "CNN-B Test Macro-F1", "± 0,0046 (3 seed)", filled=True, accent=TEAL_DARK)
-    add_kpi_pillar(s6, 6.65, 1.35, 2.85, 1.55, "18,22%", "Majority Baseline", "Luôn dự đoán Nằm (F1 0,0514)", filled=False, accent=TEXT_MUTED)
-    add_kpi_pillar(s6, 9.70, 1.35, 3.08, 1.55, "p ≥ 0,27", "McNemar / Wilcoxon", "CNN-A/B/C không khác biệt thống kê", filled=False, accent=TEAL_MAIN)
+    add_kpi_pillar(s7_res, 0.55, 1.35, 2.85, 1.55, "91,53%", "Tỷ lệ đoán đúng (CNN-B)", "Trung bình 3 lượt (± 0,45%)", filled=True, accent=TEAL_MAIN)
+    add_kpi_pillar(s7_res, 3.60, 1.35, 2.85, 1.55, "0,9161", "Điểm cân bằng 6 việc", "Macro-F1 (± 0,0046)", filled=True, accent=TEAL_DARK)
+    add_kpi_pillar(s7_res, 6.65, 1.35, 2.85, 1.55, "18,22%", "Mốc đoán bừa 1 việc", "Luôn đoán 'Nằm' (rất yếu)", filled=False, accent=TEXT_MUTED)
+    add_kpi_pillar(s7_res, 9.70, 1.35, 3.08, 1.55, "Không hơn", "Bản nặng vs Bản vừa", "Chênh lệch không rõ rệt (p ≥ 0,27)", filled=False, accent=TEAL_MAIN)
 
-    add_picture_card(s6, FIG_RPT / "model_comparison.png", 0.55, 3.12, 7.75, 3.80)
+    add_picture_card(s7_res, FIG_SWD / "swd_02_model_comparison.png", 0.55, 3.12, 7.75, 3.80)
     add_clean_card(
-        s6, 8.52, 3.12, 4.26, 3.80,
-        "Điểm rút ra từ E1 & E2",
-        "• CNN-A: 90,69% | F1 0,9082 | 29,4s\n"
-        "• CNN-B: 91,53% | F1 0,9161 | 35,1s\n"
-        "• CNN-C: 91,26% | F1 0,9127 | 71,8s\n\n"
-        "• Kết luận H3: Thêm tầng tích chập thứ 3 làm gấp đôi thời gian nhưng không cải thiện kết quả.\n\n"
-        "→ Câu hỏi mở: Con số >91% đang che giấu điểm mù nào bên dưới?",
+        s7_res, 8.52, 3.12, 4.26, 3.80,
+        "Nhìn nhanh 3 phiên bản",
+        "• CNN-A (nhẹ): 90,69%  |  học 29 giây\n"
+        "• CNN-B (vừa): 91,53%  |  học 35 giây\n"
+        "• CNN-C (nặng): 91,26%  |  học 72 giây\n\n"
+        "• Bài học đầu tiên: Với dữ liệu cỡ nhỏ, thêm lớp chỉ làm máy nặng hơn chứ không tự động giỏi hơn.\n\n"
+        "→ Nhưng khoan: 91,5% nghe có vẻ ổn, liệu bên dưới có vấn đề gì không?",
         accent=TEAL_MAIN, body_size=12.2
     )
 
     # =========================================================================
-    # SLIDE 7: LEARNING CURVES & VAL-TEST GAP
+    # SLIDE 8: LEARNING CURVES & GAP
     # =========================================================================
-    s7 = prs.slides.add_slide(blank)
+    s8_lc = prs.slides.add_slide(blank)
     add_chrome(
-        s7, 8, TOTAL,
-        "4. Quá trình học & Khái quát hóa",
-        "Early stopping chặn quá khớp — nhưng Validation (95,04%) vẫn cao hơn Test (91,53%)",
-        "[7:50 - 9:00]\n"
-        "- Train loss tiếp tục giảm sâu nhưng val_loss đảo chiều sớm → checkpoint tại epoch 2, 12, 8 giúp chặn overfitting.\n"
-        "- Khoảng cách 3,51 điểm % giữa Validation (4 người) và Test (9 người) báo hiệu sự biến thiên lớn giữa các cá nhân."
+        s8_lc, 8, TOTAL,
+        "4. Chuyện gì xảy ra trong lúc máy học?",
+        "Phải cho máy dừng học sớm kẻo 'học vẹt' — và điểm thi thật tụt mất 3,5%",
+        "[7:55 - 9:00]\n"
+        "- Nhìn vào đường học của CNN-B: đường xanh (lúc ôn bài) càng học lỗi càng giảm, nhưng đường cam (lúc kiểm tra trên 4 người khác) chỉ giảm lúc đầu rồi lại tăng lên.\n"
+        "- Nghĩa là học lâu quá máy bắt đầu 'học vẹt' thói quen của 17 người cũ. Nhờ tự động lưu lại đúng thời điểm tốt nhất (vòng 2, 12 và 8) nên máy tránh được chuyện này.\n"
+        "- Tuy vậy, từ 4 người chọn (95,04%) sang 9 người thi thật (91,53%) vẫn hụt đi 3,51%. Vậy 3,5% đó rơi đi đâu?"
     )
-    add_picture_card(s7, FIG_RPT / "cnn_b_learning_curves.png", 0.55, 1.35, 7.55, 5.55)
+    add_picture_card(s8_lc, FIG_SWD / "swd_08_learning_curves.png", 0.55, 1.35, 7.55, 5.55)
     add_clean_card(
-        s7, 8.35, 1.35, 4.43, 2.58,
-        "Vai trò của Checkpoint theo val_loss",
-        "• Loss trên Fit-train giảm liên tục nhưng loss trên Validation tăng về sau.\n"
-        "• EarlyStopping (patience 8) khôi phục đúng trọng số tối ưu tại epoch 2 (seed 42), epoch 12 (seed 123) và epoch 8 (seed 2026).",
-        accent=TEAL_DARK, body_size=12.2
+        s8_lc, 8.35, 1.35, 4.43, 2.58,
+        "Dừng đúng lúc tránh 'học vẹt'",
+        "• Đường xám (ôn bài) giảm mãi, nhưng đường xanh (kiểm tra) sớm bật lên.\n"
+        "• Tự lưu điểm tốt nhất tại vòng 2, 12 và 8.",
+        accent=TEAL_DARK, body_size=12.5
     )
     add_clean_card(
-        s7, 8.35, 4.15, 4.43, 2.75,
-        "Tín hiệu cảnh báo: Chênh 3,51 điểm %",
-        "• Accuracy Validation (4 người): 95,04%\n"
-        "• Accuracy Test (9 người mới): 91,53%\n\n"
-        "• Dù cùng tách khỏi Fit-train, hiệu quả trên 4 người validation chưa đại diện hoàn toàn cho 9 người mới → cần mổ xẻ theo hoạt động & theo người.",
-        accent=CORAL, fill_color=CORAL_SOFT, body_size=12.2
+        s8_lc, 8.35, 4.15, 4.43, 2.75,
+        "Hụt 3,51% khi sang người mới",
+        "• 4 người chọn máy: 95,04%\n"
+        "• 9 người thi thật: 91,53%\n\n"
+        "→ 3,5% rơi đi đó nằm ở đâu? Mở chi tiết từng việc & từng người!",
+        accent=CORAL, fill_color=CORAL_SOFT, body_size=12.5
     )
 
     # =========================================================================
-    # SLIDE 8: BLIND SPOT #1 — SITTING VS STANDING (H2)
+    # SLIDE 9: BLIND SPOT #1 — SITTING VS STANDING
     # =========================================================================
-    s8 = prs.slides.add_slide(blank)
+    s9_cm = prs.slides.add_slide(blank)
     add_chrome(
-        s8, 9, TOTAL,
-        "5. Điểm mù #1 — Phân tích lỗi theo lớp",
-        "3/4 toàn bộ lỗi của CNN-B dồn vào đúng một cặp: Ngồi ↔ Đứng",
+        s9_cm, 9, TOTAL,
+        "5. Điểm yếu #1 — Máy hay đoán nhầm việc gì?",
+        "Cứ 4 lần máy đoán sai thì có tới 3 lần là nhầm giữa Ngồi và Đứng",
         "[9:00 - 10:15]\n"
-        "- Ma trận nhầm lẫn của lượt định trước CNN-B seed 42:\n"
-        "- 4 hoạt động chuyển động + Nằm đạt Recall cực cao (93,8% – 99,9%).\n"
-        "- Riêng Ngồi (76,7%) và Đứng (82,9%) chiếm 197/265 lỗi (74,3%); cả 3 seed chiếm 74,3%–78,4% tổng lỗi → Hỗ trợ mạnh H2."
+        "- Mở bảng đối chiếu từng hoạt động ra là thấy ngay vấn đề.\n"
+        "- Với những việc có chuyển động rõ như Đi bộ, Leo cầu thang hay Nằm hẳn xuống, máy làm cực tốt — đúng từ 94% đến gần 100%.\n"
+        "- Nhưng nhìn sang Ngồi và Đứng: có tới 104 lần đang Ngồi bị máy đoán là Đứng, và 93 lần đang Đứng bị đoán là Ngồi. Riêng 1 cặp này đã chiếm 74,3% đến 78,4% tổng số lỗi!"
     )
-    add_picture_card(s8, FIG_RPT / "confusion_cnn_b_seed42.png", 0.55, 1.35, 8.20, 5.55)
-    add_kpi_pillar(s8, 8.95, 1.35, 3.83, 1.48, "74,3% – 78,4%", "Tỷ trọng lỗi Ngồi ↔ Đứng", "197 / 190 / 189 lỗi hai chiều qua 3 seed", filled=True, accent=CORAL)
+    add_picture_card(s9_cm, FIG_SWD / "swd_03_confusion_cnn_b.png", 0.55, 1.35, 8.20, 5.55)
+    add_kpi_pillar(s9_cm, 8.95, 1.35, 3.83, 1.48, "74% – 78%", "Tỷ lệ lỗi rơi vào Ngồi ↔ Đứng", "197 / 190 / 189 lần nhầm qua 3 lượt", filled=True, accent=CORAL)
     add_clean_card(
-        s8, 8.95, 3.03, 3.83, 3.87,
-        "Recall từng lớp (TB 3 seed)",
-        "• Nằm (LAYING): 99,94%\n"
-        "• Đi bộ (WALKING): 98,45%\n"
-        "• Xuống cầu thang: 98,33%\n"
-        "• Lên cầu thang: 93,77%\n\n"
-        "• Đứng (STANDING): 82,89%\n"
-        "• Ngồi (SITTING): 76,71%\n\n"
-        "→ Điểm tổng >91% che khuất điểm yếu rõ rệt ở tư thế tĩnh!",
+        s9_cm, 8.95, 3.03, 3.83, 3.87,
+        "Tỷ lệ nhận đúng từng hoạt động",
+        "• Nằm: 99,9% (gần như tuyệt đối)\n"
+        "• Đi bộ: 98,5%\n"
+        "• Xuống cầu thang: 98,3%\n"
+        "• Lên cầu thang: 93,8%\n\n"
+        "• Đứng: chỉ còn 82,9%\n"
+        "• Ngồi: tụt xuống 76,7%\n\n"
+        "→ Điểm chung >91% che giấu điểm yếu lớn khi người dùng đứng yên hay ngồi yên!",
         accent=CORAL, fill_color=CORAL_SOFT, body_size=12.0
     )
 
     # =========================================================================
-    # SLIDE 9: BLIND SPOT #2 — SUBJECT ID 10 VS ID 24
+    # SLIDE 10: BLIND SPOT #2 — SUBJECT ID 10 VS ID 24
     # =========================================================================
-    s9 = prs.slides.add_slide(blank)
+    s10_sub = prs.slides.add_slide(blank)
     add_chrome(
-        s9, 10, TOTAL,
-        "5. Điểm mù #2 — Khái quát hóa theo người",
-        "Trung bình 91,53% che giấu sự sụt giảm mạnh ở người ID 10 (71,88%)",
-        "[10:15 - 11:25]\n"
-        "- Accuracy trên 9 người test dao động cực mạnh từ 71,88% (ID 10) đến 99,91% (ID 24).\n"
-        "- Đặt câu hỏi điều tra dẫn sang Slide 10 & 12: ID 10 bị thấp là do dữ liệu gán nhãn sai, hay do không gian đặc trưng CNN-B bị dịch chuyển phân bố?"
+        s10_sub, 10, TOTAL,
+        "5. Điểm yếu #2 — Có phải ai đeo máy cũng đúng như nhau?",
+        "Điểm trung bình 91,5% che giấu việc người ID 10 chỉ đoán đúng 71,9%",
+        "[10:15 - 11:20]\n"
+        "- Khi tách riêng từng người trong 9 người thi thật, sự chênh lệch khá giật mình: người ID 24 đúng gần như tuyệt đối 99,91%, nhưng người ID 10 lại tụt xuống còn 71,88%.\n"
+        "- Điều này nhắc một chuyện rất thực tế: điểm trung bình cao không bảo đảm ai dùng cũng tốt như nhau.\n"
+        "- Lúc này trong đầu nhóm hiện lên 2 câu hỏi lớn: (1) Vì sao máy cứ lẫn lộn Ngồi với Đứng? (2) Người ID 10 bị thấp là do dữ liệu của họ ghi sai nhãn, hay do mạng AI chưa hiểu nổi dáng người này?"
     )
-    add_picture_card(s9, FIG_RPT / "cnn_b_accuracy_by_subject.png", 0.55, 1.35, 7.80, 5.55)
-    add_kpi_pillar(s9, 8.55, 1.35, 2.00, 1.48, "71,88%", "Thấp nhất", "Người ID 10", filled=True, accent=CORAL)
-    add_kpi_pillar(s9, 10.75, 1.35, 2.03, 1.48, "99,91%", "Cao nhất", "Người ID 24", filled=True, accent=TEAL_MAIN)
+    add_picture_card(s10_sub, FIG_SWD / "swd_04_subject_accuracy.png", 0.55, 1.35, 7.80, 5.55)
+    add_kpi_pillar(s10_sub, 8.55, 1.35, 2.00, 1.48, "71,88%", "Thấp nhất", "Người số 10", filled=True, accent=CORAL)
+    add_kpi_pillar(s10_sub, 10.75, 1.35, 2.03, 1.48, "99,91%", "Cao nhất", "Người số 24", filled=True, accent=TEAL_MAIN)
     add_clean_card(
-        s9, 8.55, 3.03, 4.23, 3.87,
-        "Hai câu hỏi điều tra mở ra Protocol 2.0",
-        "• Điểm trung bình cao KHÔNG bảo đảm chất lượng đồng đều cho từng cá nhân.\n\n"
-        "1. Lỗi Ngồi–Đứng xảy ra ở lớp phân loại cuối hay đã chồng lấn ngay trong không gian đặc trưng 128 chiều?\n\n"
-        "2. Người ID 10 tụt xuống 71,88% là do nhãn nhiễu hay do dịch chuyển phân bố (subject shift)?",
-        accent=TEAL_DARK, fill_color=TEAL_SOFT, body_size=12.2
+        s10_sub, 8.55, 3.03, 4.23, 3.87,
+        "2 câu hỏi cần làm rõ tận gốc",
+        "• Trung bình 91,5% không bảo đảm ai dùng cũng như nhau.\n\n"
+        "1. Trong mắt máy, Ngồi & Đứng giống nhau cỡ nào?\n\n"
+        "2. Người số 10 thấp là do sai nhãn hay do dáng người riêng?",
+        accent=TEAL_DARK, fill_color=TEAL_SOFT, body_size=12.8
     )
 
     # =========================================================================
-    # SLIDE 10: INSIDE THE BLACK BOX — t-SNE (E5)
+    # SLIDE 11: INSIDE THE BLACK BOX — t-SNE
     # =========================================================================
-    s10 = prs.slides.add_slide(blank)
+    s11_tsne = prs.slides.add_slide(blank)
     add_chrome(
-        s10, 11, TOTAL,
-        "6. Giải phẫu hộp đen (Protocol 2.0 — E5)",
-        "t-SNE 128 chiều: 4 ốc đảo sạch, vùng chồng lấn Ngồi–Đứng & Subject Shift ID 10",
-        "[11:25 - 12:55]\n"
-        "- Trích xuất embedding 128 chiều tại tầng GlobalAveragePooling1D của checkpoint CNN-B seed 42 đã khóa.\n"
-        "- Khung (A): Đi bộ, Lên/Xuống cầu thang, Nằm tách thành 4 cụm cực sạch; Ngồi (hồng) và Đứng (vàng) hòa trộn trực tiếp.\n"
-        "- Khung (B): ID 24 (xanh) nằm gọn tâm cụm, còn ID 10 (đỏ) trôi lệch ra rìa và rơi thẳng vào vùng giao Ngồi–Đứng."
+        s11_tsne, 11, TOTAL,
+        "6. Mở 'hộp đen' xem máy đang nhìn thấy gì",
+        "Bản đồ góc nhìn của máy: 4 việc tách rất sạch, riêng Ngồi–Đứng & ID 10 dính vào nhau",
+        "[11:20 - 12:45]\n"
+        "- Thay vì đoán mò, nhóm rút phần 'suy nghĩ bên trong' của CNN-B ra rồi vẽ thành bản đồ 2 chiều: những đoạn tín hiệu nào máy thấy giống nhau sẽ nằm gần nhau.\n"
+        "- Nhìn bên trái: Đi bộ, Lên cầu thang, Xuống cầu thang và Nằm đứng tách thành 4 cụm cực kỳ rõ ràng. Riêng Ngồi (hồng) và Đứng (vàng) ở góc dưới trái lại trộn lẫn vào nhau.\n"
+        "- Nhìn bên phải: Các chấm xanh của người số 24 nằm gọn giữa tâm mọi cụm; còn chấm đỏ của người số 10 bị trôi ra rìa và rơi thẳng vào chỗ giao nhau giữa Ngồi và Đứng."
     )
-    add_picture_card(s10, FIG_V2 / "fig3_cnn_b_tsne_embeddings.png", 0.55, 1.30, 12.23, 4.55)
+    add_picture_card(s11_tsne, FIG_V2 / "fig3_cnn_b_tsne_embeddings.png", 0.55, 1.30, 12.23, 4.55)
     add_clean_card(
-        s10, 0.55, 5.98, 5.95, 1.00,
-        "Khung (A) — Chồng lấn ngay trong đặc trưng học được",
-        "Bộ lọc 1D CNN tách xuất sắc 4 lớp động & Nằm, nhưng chưa phân tách sạch Ngồi–Đứng trong không gian 128 chiều.",
+        s11_tsne, 0.55, 5.98, 5.95, 1.00,
+        "Hình (A) — Trong mắt máy, Ngồi và Đứng bị trộn lẫn",
+        "4 hoạt động còn lại tách thành 4 cụm rất sạch; riêng Ngồi (hồng) và Đứng (vàng) dính vào nhau ngay từ cách máy nhìn tín hiệu.",
         accent=TEAL_DARK, title_size=11.5, body_size=11.0
     )
     add_clean_card(
-        s10, 6.80, 5.98, 5.98, 1.00,
-        "Khung (B) — Bằng chứng Subject / Domain Shift",
-        "ID 24 nằm đúng tâm mọi cụm; ID 10 trôi ra rìa và rơi đúng vùng giao Ngồi–Đứng → giải thích trực quan mức 71,88%.",
+        s11_tsne, 6.80, 5.98, 5.98, 1.00,
+        "Hình (B) — Vì sao người số 10 bị tụt điểm?",
+        "Người số 24 (xanh) nằm đúng tâm chuẩn; người số 10 (đỏ) bị lệch ra rìa và rơi đúng vào vùng lẫn lộn Ngồi–Đứng.",
         accent=CORAL, fill_color=CORAL_SOFT, title_size=11.5, body_size=11.0
     )
 
     # =========================================================================
-    # SLIDE 11: CALIBRATION & OVERCONFIDENT ERRORS (E5)
+    # SLIDE 12: CONFIDENCE & OVERCONFIDENT ERRORS
     # =========================================================================
-    s11 = prs.slides.add_slide(blank)
+    s12_ece = prs.slides.add_slide(blank)
     add_chrome(
-        s11, 12, TOTAL,
-        "6. Giải phẫu hộp đen (Protocol 2.0 — E5)",
-        "Cảnh báo 'tự tin sai': 29%–47% lỗi Ngồi↔Đứng có độ tự tin Softmax ≥ 80%",
-        "[12:55 - 14:00]\n"
-        "- ECE trung bình 3 seed CNN-B = 0,0318 (seed 42: 0,0223; seed 123: 0,0413; seed 2026: 0,0317).\n"
-        "- Dự đoán đúng có độ tự tin trung bình 93,9%–97,4%.\n"
-        "- Khi NHẦM Ngồi↔Đứng, độ tự tin trung bình vẫn đạt 72,3%–77,8%, và 28,9%–46,8% lỗi có xác suất ≥ 80% → không thể chỉ đặt ngưỡng softmax để lọc bỏ lỗi."
+        s12_ece, 12, TOTAL,
+        "6. Khi đoán nhầm, máy có biết mình đang phân vân không?",
+        "Cảnh báo 'tự tin sai': Cứ 3 lần nhầm Ngồi–Đứng thì có hơn 1 lần máy vẫn chắc chắn ≥ 80%",
+        "[12:45 - 13:50]\n"
+        "- Nhóm tự hỏi một chuyện rất thực tế: nếu máy hay nhầm Ngồi với Đứng, liệu lúc nhầm nó có 'phân vân' kiểu 50–50 để mình cảnh báo người dùng không?\n"
+        "- Tiếc là không đơn giản vậy. Khi đoán đúng, máy tự tin khoảng 94%–97%. Nhưng ngay cả lúc ĐOÁN NHẦM giữa Ngồi và Đứng, độ tự tin trung bình của máy vẫn lên tới 72%–78%.\n"
+        "- Thậm chí có từ 29% đến gần 47% số lần nhầm máy vẫn khẳng định chắc nịch từ 80% trở lên → không thể chỉ lọc bằng mức độ tự tin."
     )
-    add_picture_card(s11, FIG_V2 / "fig4_cnn_b_confidence_calibration.png", 0.55, 1.32, 8.20, 4.35)
-    add_kpi_pillar(s11, 8.95, 1.32, 3.83, 1.32, "0,0318", "ECE trung bình (10 bins)", "Qua 3 seed CNN-B", filled=True, accent=TEAL_MAIN)
-    add_kpi_pillar(s11, 8.95, 2.82, 3.83, 1.32, "72,3% – 77,8%", "Độ tự tin khi NHẦM", "Trên cặp Ngồi ↔ Đứng", filled=False, accent=CORAL)
-    add_kpi_pillar(s11, 8.95, 4.32, 3.83, 1.35, "28,9% – 46,8%", "Lỗi tự tin ≥ 80%", "Overconfident errors", filled=True, accent=CORAL)
+    add_picture_card(s12_ece, FIG_SWD / "swd_05_confidence_calibration.png", 0.55, 1.32, 8.20, 4.35)
+    add_kpi_pillar(s12_ece, 8.95, 1.32, 3.83, 1.32, "0,0318", "Độ lệch tự tin chung", "Mức chung khá sát (ECE 3 lượt)", filled=True, accent=TEAL_MAIN)
+    add_kpi_pillar(s12_ece, 8.95, 2.82, 3.83, 1.32, "72% – 78%", "Độ tự tin lúc NHẦM", "Trên riêng cặp Ngồi ↔ Đứng", filled=False, accent=CORAL)
+    add_kpi_pillar(s12_ece, 8.95, 4.32, 3.83, 1.35, "29% – 47%", "Nhầm nhưng tự tin ≥ 80%", "Máy 'tự tin sai'", filled=True, accent=CORAL)
 
-    add_pill(s11, 0.55, 5.95, 12.23, 0.85,
-             "Hệ quả thực tế: Vì gần 1/3 đến 1/2 lỗi Ngồi↔Đứng có độ tự tin ≥ 80%, không thể chỉ dùng ngưỡng xác suất Softmax\n"
-             "để lọc lỗi khi triển khai — cần cải thiện chính biểu diễn đầu vào hoặc kết hợp đặc trưng tư thế.",
+    add_pill(s12_ece, 0.55, 5.95, 12.23, 0.85,
+             "Ý nghĩa thực tế: Vì máy thường đoán nhầm Ngồi–Đứng với vẻ rất chắc chắn, ta không thể chỉ đặt luật 'dưới 80% thì hỏi lại'\n"
+             "mà cần cải thiện chính cách biểu diễn tín hiệu hoặc bổ sung thông tin về góc nghiêng cơ thể.",
              bg=TEAL_SOFT, fg=TEAL_DARK, size=11.5, bold=True, border=BORDER_MINT)
 
     # =========================================================================
-    # SLIDE 12: PLOT TWIST — E3 & E4a (CNN vs 561 HCF + STATISTICAL TESTS)
+    # SLIDE 13: PLOT TWIST — CNN vs 561 HANDCRAFTED FEATURES
     # =========================================================================
-    s12 = prs.slides.add_slide(blank)
+    s13_e3 = prs.slides.add_slide(blank)
     add_chrome(
-        s12, 13, TOTAL,
-        "7. Bước ngoặt học thuật (Protocol 2.0 — E3 & E4a)",
-        "Đối chiếu 561 đặc trưng thủ công (H4): CNN-B ngang Random Forest, thua RBF-SVM",
-        "[14:00 - 15:35]\n"
-        "- Plot twist đắt giá nhất bài: đặt CNN-B cạnh Random Forest & RBF-SVM (561 đặc trưng có sẵn) trên đúng cùng split 17/4/9.\n"
-        "- CNN-B (91,53%) ngang ngửa Random Forest (92,03%, McNemar p=0,117, Wilcoxon p=1,00).\n"
-        "- RBF-SVM (C=50, γ=0,001) đạt 95,35%, Macro-F1 0,9528, train chỉ 2,34s (McNemar p = 2,6e-14).\n"
-        "- Nhưng ở mức cá nhân (N=9), Wilcoxon p = 0,25 vì trên 3/9 người (ID 12, 20, 24) CNN-B vẫn ngang hoặc cao hơn SVM!"
+        s13_e3, 13, TOTAL,
+        "7. Bước ngoặt: Đọ sức với cách làm truyền thống",
+        "Đặt cạnh 561 chỉ số do chuyên gia tính sẵn: CNN-B ngang Random Forest, thua SVM",
+        "[13:50 - 15:25]\n"
+        "- Thắng cách đoán bừa 18% thì dễ rồi, nhưng đặt mạng AI CNN-B cạnh các thuật toán truyền thống dùng 561 chỉ số do chuyên gia tính sẵn thì sao? Nhóm chạy công bằng trên đúng cùng 17/4/9 người.\n"
+        "- Kết quả khá bất ngờ: CNN-B (91,53%) gần như ngang ngửa Random Forest (92,03%). Nhưng thuật toán SVM chỉ học mất hơn 2 giây lại đoán đúng tới 95,35%, cắt lỗi Ngồi–Đứng từ 192 xuống còn 78!\n"
+        "- Tuy nhiên xét trên từng cá nhân trong 9 người, không phải ai SVM cũng thắng (trên 3 người ID 12, 20, 24 thì CNN-B vẫn ngang hoặc nhỉnh hơn)."
     )
-    add_picture_card(s12, FIG_V2 / "fig1_cnn_vs_handcrafted.png", 0.55, 1.30, 12.23, 3.15)
+    add_picture_card(s13_e3, FIG_SWD / "swd_06_cnn_vs_handcrafted.png", 0.55, 1.30, 12.23, 3.15)
     add_table(
-        s12, 0.55, 4.60, 12.23, 2.28,
-        headers=["Mô hình", "Đầu vào", "Test Accuracy", "Test Macro-F1", "Lỗi Ngồi↔Đứng", "Kiểm định vs CNN-B (McNemar / Wilcoxon)"],
+        s13_e3, 0.55, 4.60, 12.23, 2.28,
+        headers=["Cách làm", "Dữ liệu đầu vào", "Tỷ lệ đoán đúng", "Điểm cân bằng", "Lỗi Ngồi↔Đứng", "So với CNN-B (kiểm tra thống kê)"],
         rows=[
-            ["CNN-B (3 seed)", "9 kênh thô", "91,53% ± 0,45", "0,9161 ± 0,0046", "192,0", "Mốc đối chiếu"],
-            ["Random Forest (3 seed)", "561 đặc trưng", "92,03% ± 0,18", "0,9187 ± 0,0018", "109,7", "p = 0,117  /  p = 1,000 (n.s.)"],
-            ["RBF-SVM (C=50, γ=0,001)", "561 đặc trưng", "95,35%", "0,9528", "78,0", "p = 2,6×10⁻¹⁴  /  p = 0,250"],
+            ["CNN-B (AI 2 tầng)", "9 dòng tín hiệu thô", "91,53% ± 0,45", "0,9161", "192 lần", "Mốc đang so sánh"],
+            ["Random Forest", "561 chỉ số tính sẵn", "92,03% ± 0,18", "0,9187", "110 lần", "Ngang ngửa (chênh không đáng kể)"],
+            ["SVM (truyền thống)", "561 chỉ số tính sẵn", "95,35%", "0,9528", "78 lần", "Cao hơn rõ mức đoạn đo (mức người p=0,25)"],
         ],
         font_size=11.2,
-        col_widths=[2.45, 1.60, 1.85, 1.85, 1.50, 2.98]
+        col_widths=[2.25, 1.85, 1.80, 1.45, 1.45, 3.43]
     )
 
     # =========================================================================
-    # SLIDE 13: DYNAMIC VS STATIC & SENSOR STUDY
+    # SLIDE 14: WHO WINS WHERE? DYNAMIC VS STATIC & SENSOR STUDY
     # =========================================================================
-    s13 = prs.slides.add_slide(blank)
+    s14_dyn = prs.slides.add_slide(blank)
     add_chrome(
-        s13, 14, TOTAL,
-        "7. Sự bổ trợ & Khảo sát cảm biến",
-        "1D CNN thắng ở hoạt động động — 561 đặc trưng thắng ở tư thế tĩnh & cứu ID 10",
-        "[15:35 - 17:05]\n"
-        "- Giải mã cơ chế bổ trợ cực sắc:\n"
-        "  • Hoạt động động: CNN-B đạt Recall Xuống cầu thang 98,33% > RBF-SVM (91,90%) > RF (87,70%) mà không cần thiết kế đặc trưng.\n"
-        "  • Tư thế tĩnh: 561 HCF có sẵn góc trọng lực giúp RBF-SVM cắt 60% lỗi Ngồi↔Đứng (192 → 78) và kéo ID 10 từ 71,88% lên 90,14% (chứng minh nhãn ID 10 hoàn toàn nhất quán!).\n"
-        "  • Khảo sát 5 nhóm cảm biến (validation): đủ 9 kênh cao nhất (0,9535); body_acc+gyro ít lỗi Ngồi–Đứng hơn (35,3) nhưng nhầm mạnh sang Nằm."
+        s14_dyn, 14, TOTAL,
+        "7. Ai mạnh ở đâu? & Thử bỏ bớt cảm biến",
+        "AI 1D CNN thắng động tác di chuyển — 561 chỉ số thắng tư thế tĩnh & cứu ID 10",
+        "[15:25 - 16:55]\n"
+        "- Nhìn biểu đồ từng hoạt động là mọi mảnh ghép khớp lại ngay:\n"
+        "  • Với hoạt động có nhịp chuyển động rõ như Xuống cầu thang, CNN-B tự nhìn sóng thô đoán đúng tới 98,3% — vượt cả SVM (91,9%) lẫn Random Forest (87,7%) mà chẳng cần chuyên gia ngồi tính 561 chỉ số.\n"
+        "  • Với Ngồi và Đứng trên tập dữ liệu nhỏ (chỉ 17 người học), 561 chỉ số có sẵn góc nghiêng trọng lực giúp SVM giảm gần 60% lỗi và kéo chính người số 10 từ 71,9% vọt lên 90,1% — chứng minh dữ liệu của người số 10 hoàn toàn không bị ghi sai!\n"
+        "  • Ngoài ra, khi thử bỏ bớt cảm biến, dùng đủ cả 9 dòng tín hiệu vẫn cho kết quả cân bằng tốt nhất."
     )
-    add_picture_card(s13, FIG_V2 / "fig2_error_comparison_sitting_standing.png", 0.55, 1.35, 7.65, 4.35)
+    add_picture_card(s14_dyn, FIG_SWD / "swd_07_dynamic_vs_static_dumbbell.png", 0.55, 1.35, 7.65, 4.35)
     add_clean_card(
-        s13, 8.40, 1.35, 4.38, 2.75,
-        "Bổ trợ giữa Học sâu & Thủ công",
-        "• Xuống cầu thang: CNN-B 98,33% > SVM 91,90% > RF 87,70%.\n"
-        "• Ngồi / Đứng: SVM đạt 90,4% / 93,8% (cắt ~60% lỗi Ngồi↔Đứng).\n"
-        "• Người ID 10: SVM nhảy vọt 71,88% → 90,14% (+18,3 điểm %)\n"
-        "  → Xác nhận nhãn ID 10 nhất quán!",
+        s14_dyn, 8.40, 1.35, 4.38, 2.75,
+        "Mỗi bên mạnh một mảng rất rõ",
+        "• Xuống cầu thang: CNN-B 98,3% > SVM 91,9% > RF 87,7%.\n"
+        "• Ngồi / Đứng: SVM đạt 90,4% / 93,8% (giảm gần 60% lỗi).\n"
+        "• Người số 10: SVM kéo từ 71,9% → 90,1% (+18,3%)\n"
+        "  → Chứng minh dữ liệu người số 10 không bị sai nhãn!",
         accent=CORAL, fill_color=CORAL_SOFT, body_size=11.8
     )
     add_clean_card(
-        s13, 8.40, 4.28, 4.38, 2.58,
-        "Khảo sát 5 nhóm cảm biến (Validation)",
-        "• Đủ 9 kênh (all_9): Macro-F1 cao nhất 0,9535.\n"
-        "• Chỉ gia tốc tổng (3 kênh): 0,9162; chỉ con quay: 0,7696.\n"
-        "• Phản ví dụ: body_acc+gyro ít lỗi Ngồi–Đứng hơn (35,3 vs 50,3) nhưng nhầm Ngồi→Nằm (41,7 vs 10,3).",
+        s14_dyn, 8.40, 4.28, 4.38, 2.58,
+        "Thử bỏ bớt cảm biến (trên 4 người chọn)",
+        "• Dùng đủ 9 dòng tín hiệu: tốt nhất (điểm cân bằng 0,9535).\n"
+        "• Chỉ dùng gia tốc kế: vẫn khá tốt (0,9162); chỉ dùng con quay: yếu (0,7696).\n"
+        "• Cảnh giác: Bỏ gia tốc tổng giảm nhầm Ngồi–Đứng nhưng lại làm tăng nhầm Ngồi sang Nằm.",
         accent=TEAL_MAIN, fill_color=TEAL_SOFT, body_size=11.8
     )
-    add_textbox(s13, 0.55, 5.82, 7.65, 1.05,
-                "Kết luận cơ chế: Trên tập dữ liệu nhỏ (17 người train), đặc trưng hình học trọng lực trong 561 HCF giúp SVM tách tư thế tĩnh tốt hơn; "
-                "còn 1D CNN học trực tiếp từ chuỗi thô lại vượt trội ở các hoạt động chuyển động theo thời gian.",
+    add_textbox(s14_dyn, 0.55, 5.82, 7.65, 1.05,
+                "Tóm lại: Khi dữ liệu còn nhỏ (17 người học), 561 chỉ số tính sẵn góc nghiêng giúp SVM tách Ngồi–Đứng giỏi hơn; "
+                "còn mạng 1D CNN tự học từ sóng thô lại xuất sắc hơn hẳn ở các động tác di chuyển theo nhịp.",
                 size=11.5, italic=True, color=TEAL_DARK)
 
     # =========================================================================
-    # SLIDE 14: THREATS TO VALIDITY & HYPOTHESES SUMMARY (H1-H4)
+    # SLIDE 15: HONEST LIMITATIONS & 4 TAKEAWAYS
     # =========================================================================
-    s14 = prs.slides.add_slide(blank)
+    s15_lim = prs.slides.add_slide(blank)
     add_chrome(
-        s14, 15, TOTAL,
-        "8. Phản biện & Tổng kết giả thuyết",
-        "Threats to Validity (4 trụ cột) và kết luận trung thực cho H1–H4",
-        "[17:05 - 19:00]\n"
-        "- Trình bày 4 trụ cột Threats to Validity (Internal, Construct, Conclusion, External) — cực ghi điểm học thuật môn PPNCKH.\n"
-        "- Chốt gọn 4 giả thuyết H1–H4 và 3 hướng phát triển tiếp theo (GroupKFold CV, tFFT+CNN / CNN-LSTM, kiểm chứng thiết bị thật)."
+        s15_lim, 15, TOTAL,
+        "8. Tự soi lại giới hạn & Chốt 4 câu trả lời",
+        "Nhìn thẳng vào 4 giới hạn của bài làm và kết luận công bằng cho 4 giả thuyết",
+        "[16:55 - 19:00]\n"
+        "- Trước khi kết thúc, nhóm tự soi lại 4 giới hạn một cách thẳng thắn: cách chia dữ liệu đã rất sạch, nhưng tập thi chỉ có 9 người, các đoạn đo vẫn chồng lên nhau 50%, và mọi thí nghiệm mới nằm ở việc đeo điện thoại cố định bên eo — chưa thử bỏ túi quần hay đồng hồ thông minh.\n"
+        "- Chốt lại 4 câu trả lời ngắn gọn trong bảng: AI 1D CNN làm rất tốt trên chuyển động, không cần làm mạng quá sâu cho dữ liệu nhỏ, và tương lai tốt nhất là kết hợp ưu điểm của cả hai hướng."
     )
-    # Top row: 4 compact Threat cards
     threats = [
-        ("Internal Validity", "Tách người 17/4/9, chuẩn hóa fit-train, khóa SHA-256 trước test; giữ bất biến Protocol 1.0.", TEAL_MAIN),
-        ("Construct Validity", "Tăng tầng CNN đổi cả tham số & receptive field; cửa sổ chồng lấn 50% ảnh hưởng McNemar.", TEAL_DARK),
-        ("Conclusion Validity", "N = 9 người test (Wilcoxon min p ≈ 0,0039, power thấp); 3 seed chỉ đo biến động khởi tạo.", AMBER),
-        ("External Validity", "1 dataset (30 người, đeo tại eo); chưa thử túi quần, smartwatch hay đo pin/độ trễ.", CORAL),
+        ("1. Cách làm có sạch không?", "Đã tách cứng người 17/4/9, chuẩn hóa trên nhóm học và niêm phong mã khóa trước khi chấm thi.", TEAL_MAIN),
+        ("2. So sánh có vướng gì?", "Tăng lớp CNN đổi cả độ rộng góc nhìn; các đoạn đo chồng lấn 50% nên không độc lập hoàn toàn.", TEAL_DARK),
+        ("3. Số người đủ lớn chưa?", "Nhóm thi chỉ có 9 người nên chưa đủ mạnh để khẳng định tuyệt đối cho toàn bộ dân số.", AMBER),
+        ("4. Ra đời thật dùng được ngay?", "Chưa: dữ liệu mới chỉ đeo điện thoại cố định ở eo; chưa thử túi quần, đồng hồ hay đo pin.", CORAL),
     ]
     for i, (t_title, t_body, t_col) in enumerate(threats):
-        add_clean_card(s14, 0.55 + i * 3.10, 1.30, 2.93, 1.95, t_title, t_body, accent=t_col, title_size=12, body_size=10.8)
+        add_clean_card(s15_lim, 0.55 + i * 3.10, 1.30, 2.93, 1.95, t_title, t_body, accent=t_col, title_size=11.8, body_size=10.8)
 
-    # Bottom: Hypotheses summary table
     add_table(
-        s14, 0.55, 3.45, 12.23, 2.55,
-        headers=["Giả thuyết", "Bằng chứng thực nghiệm", "Kết luận học thuật"],
+        s15_lim, 0.55, 3.45, 12.23, 2.55,
+        headers=["Câu hỏi / Giả thuyết", "Kết quả đo được thực tế", "Kết luận rút ra"],
         rows=[
-            ["H1. CNN-B > Majority Baseline", "91,53% / F1 0,9161 vs 18,22% / 0,0514", "Được hỗ trợ rõ ràng trên 9 người mới"],
-            ["H2. Ngồi–Đứng nhầm nhiều nhất", "74,3–78,4% tổng lỗi; chồng lấn rõ trên t-SNE", "Được hỗ trợ mạnh bởi ma trận nhầm lẫn & đặc trưng"],
-            ["H3. Kết quả đổi theo độ sâu", "CNN-B 91,53% > C 91,26% > A 90,69% (p ≥ 0,27)", "Khác biệt mô tả & chi phí, chưa có ý nghĩa thống kê"],
-            ["H4. CNN cạnh tranh với SVM", "CNN-B ≈ RF (92,03%); thua RBF-SVM (95,35%)", "CNN thắng hoạt động động; HCF+SVM thắng tư thế tĩnh"],
+            ["H1. AI CNN có thắng đoán bừa?", "91,53% so với đoán bừa 18,22%", "Đúng rõ ràng trên cả 9 người mới"],
+            ["H2. Ngồi–Đứng có dễ nhầm nhất?", "Chiếm 74–78% tổng lỗi; trộn lẫn trên bản đồ", "Đúng: đây là điểm yếu lớn nhất của CNN gọn"],
+            ["H3. Mạng nặng hơn có giỏi hơn?", "CNN-B 91,53% > C 91,26% > A 90,69%", "Chưa chắc: nặng gấp đôi nhưng không giỏi hơn"],
+            ["H4. So với cách làm truyền thống?", "Ngang Random Forest (92,0%); thua SVM (95,4%)", "CNN thắng động tác di chuyển; SVM thắng tư thế tĩnh"],
         ],
         font_size=11.2,
-        col_widths=[3.05, 4.18, 5.00]
+        col_widths=[3.10, 4.15, 4.98]
     )
-    add_pill(s14, 0.55, 6.22, 12.23, 0.52,
-             "Hướng đi tiếp: Đánh giá chéo GroupKFold trên 30 người  •  Kết hợp tFFT + CNN / CNN–LSTM  •  Thử nghiệm thực địa trên điện thoại thật.",
+    add_pill(s15_lim, 0.55, 6.22, 12.23, 0.52,
+             "Hướng đi tiếp: Thử chia luân phiên trên cả 30 người  •  Kết hợp AI 1D CNN với góc nghiêng / tần số  •  Thử trên điện thoại ngoài đời thật.",
              bg=TEAL_SOFT, fg=TEAL_DARK, size=11.0, bold=True, border=BORDER_MINT)
 
     # =========================================================================
-    # SLIDE 15: AIRY CLOSING SLIDE (Matching reference Thank-You Slide!)
+    # SLIDE 16: THANK YOU
     # =========================================================================
-    s15 = prs.slides.add_slide(blank)
-    set_bg(s15, WHITE)
-    add_decor_blobs(s15, cover_mode=True)
+    s16 = prs.slides.add_slide(blank)
+    set_bg(s16, WHITE)
+    add_decor_blobs(s16, cover_mode=True)
 
-    top_e = s15.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.10))
+    top_e = s16.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.10))
     top_e.fill.solid()
     top_e.fill.fore_color.rgb = TEAL_MAIN
     top_e.line.fill.background()
 
-    add_textbox(s15, 1.0, 1.35, 11.33, 0.40,
+    add_textbox(s16, 1.0, 1.35, 11.33, 0.40,
                 "TRƯỜNG ĐẠI HỌC SÀI GÒN  •  KHOA TOÁN - ỨNG DỤNG",
                 size=13, bold=True, color=TEXT_MUTED, align=PP_ALIGN.CENTER)
 
-    add_textbox(s15, 1.0, 2.35, 11.33, 1.00, "XIN CẢM ƠN", size=44, bold=True, color=TEAL_MAIN, align=PP_ALIGN.CENTER)
-    add_textbox(s15, 1.0, 3.30, 11.33, 0.80, "ĐÃ LẮNG NGHE", size=34, bold=True, color=TEAL_DARK, align=PP_ALIGN.CENTER)
+    add_textbox(s16, 1.0, 2.35, 11.33, 1.00, "XIN CẢM ƠN", size=44, bold=True, color=TEAL_MAIN, align=PP_ALIGN.CENTER)
+    add_textbox(s16, 1.0, 3.30, 11.33, 0.80, "ĐÃ LẮNG NGHE", size=34, bold=True, color=TEAL_DARK, align=PP_ALIGN.CENTER)
 
-    add_textbox(s15, 1.8, 4.45, 9.73, 0.85,
-                "Kính mời Quý Thầy Cô đặt câu hỏi phản biện.\n"
-                "Toàn bộ mã nguồn, unit test và dấu kiểm tra SHA-256 sẵn sàng tái kiểm chứng độc lập.",
+    add_textbox(s16, 1.8, 4.45, 9.73, 0.85,
+                "Kính mời Quý Thầy Cô và các bạn đặt câu hỏi.\n"
+                "Toàn bộ mã nguồn và dấu kiểm chứng kết quả đều sẵn sàng để đối chiếu lại.",
                 size=14.5, italic=True, color=TEXT_MUTED, align=PP_ALIGN.CENTER)
 
-    add_pill(s15, 4.15, 5.65, 5.03, 0.48,
-             "Sẵn sàng Q&A  |  HAR 1D CNN — 2026",
+    add_pill(s16, 4.15, 5.65, 5.03, 0.48,
+             "Sẵn sàng trao đổi & Q&A  |  2026",
              bg=TEAL_LIGHT, fg=TEAL_DARK, size=12, bold=True, border=TEAL_MAIN)
 
-    s15.notes_slide.notes_text_frame.text = (
+    s16.notes_slide.notes_text_frame.text = (
         "[19:00 - 20:00] Kết thúc & Chuẩn bị Q&A:\n"
-        "- Cảm ơn hội đồng và mời đặt câu hỏi.\n"
-        "- Ghi nhớ 4 câu Q&A trọng tâm trong docs/research/presentation_story_20min.md:\n"
-        "  1. Tại sao RBF-SVM (95,35%) cao hơn CNN-B (91,53%)? → Tập nhỏ 17 người, 561 HCF có sẵn góc trọng lực; CNN thắng ở hoạt động động.\n"
-        "  2. Tại sao McNemar p=2,6e-14 mà Wilcoxon p=0,25? → Cửa sổ chồng lấn 50% + N=9 người (trên ID 12, 20, 24 CNN-B ≥ SVM).\n"
-        "  3. Protocol 2.0 có rò rỉ dữ liệu không? → Không, Protocol 1.0 bất biến (verified), SVM/RF chọn siêu tham số chỉ trên validation.\n"
-        "  4. Tại sao biết ID 10 bị domain shift chứ không phải sai nhãn? → Chính ID 10 nhảy từ 71,88% lên 90,14% khi dùng RBF-SVM."
+        "- Điều nhóm tâm đắc nhất không phải là con số 91,5% hay 95,4%, mà là giữ dữ liệu sạch, dám nói thật chỗ mô hình mình chọn còn yếu, và mọi con số đều kiểm chứng lại được.\n"
+        "- Cảm ơn quý Thầy Cô và các bạn đã lắng nghe!\n\n"
+        "Gợi ý trả lời nhanh 4 câu hay bị hỏi:\n"
+        "1. Sao SVM (95,4%) cao hơn CNN (91,5%)? → Dữ liệu nhỏ (17 người học), 561 chỉ số có sẵn góc trọng lực tách Ngồi–Đứng tốt; nhưng CNN không cần tính chỉ số vẫn thắng SVM ở động tác Xuống cầu thang (98,3% vs 91,9%).\n"
+        "2. Sao kiểm tra theo đoạn đo thì chênh rõ (p=2,6e-14) mà theo 9 người lại chưa rõ (p=0,25)? → Vì đoạn đo chồng lên nhau 50%, và trên 3/9 người (ID 12, 20, 24) CNN-B vẫn ngang hoặc nhỉnh hơn SVM.\n"
+        "3. Chạy thêm SVM sau có bị ăn gian đề thi không? → Không, kết quả cũ được niêm phong nguyên vẹn; SVM chọn cấu hình chỉ trên 4 người chọn trước khi chấm thi.\n"
+        "4. Sao biết người ID 10 không bị ghi sai nhãn? → Đưa đúng dữ liệu người ID 10 sang SVM thì độ chính xác vọt từ 71,9% lên 90,1%."
     )
 
     OUT_PPTX.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(OUT_PPTX))
-    print(f"Saved 15-slide Mint-Teal presentation to {OUT_PPTX}")
+    print(f"Saved 16-slide everyday-Vietnamese presentation to {OUT_PPTX}")
 
 
 if __name__ == "__main__":
