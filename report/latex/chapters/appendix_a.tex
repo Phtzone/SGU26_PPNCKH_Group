@@ -1,0 +1,40 @@
+\chapter{Hiện vật và cách kiểm tra kết quả}
+\label{app:artifacts}
+
+Bảng~\ref{tab:artifacts} liệt kê vị trí tương đối của các mã nguồn, dữ liệu, kết quả và dấu kiểm tra trong kho dự án.
+
+\begin{table}[H]
+  \centering
+  \caption{Đường dẫn tương đối trong kho dự án}
+  \label{tab:artifacts}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{L{5.2cm} Y}
+    \toprule
+    \textbf{Hiện vật} & \textbf{Vị trí} \\
+    \midrule
+    Tài liệu mô tả thiết kế & \texttt{docs/research/protocol.md} \\
+    Notebook nghiên cứu & \texttt{notebooks/HAR\_Research.ipynb} \\
+    Mã tiền xử lý, huấn luyện và đánh giá & \texttt{har\_project/data.py}, \texttt{experiment.py}, \texttt{finalization.py} \\
+    Phân hoạch và thống kê chuẩn hóa & \texttt{results/split.json}, \texttt{results/normalization.npz} \\
+    Quyết định trước test và trạng thái test & \texttt{results/protocol\_lock.json}, \texttt{results/test\_evaluation\_status.json} \\
+    Chỉ số theo lượt, lớp và người & \texttt{results/metrics\_per\_run.csv}, \texttt{results/test\_class\_metrics.csv}, \texttt{results/test\_subject\_metrics.csv} \\
+    Kết quả khảo sát cảm biến và dấu kiểm tra & \path{practical_results/sensor_study_v1/validation_summary.csv}, \path{practical_results/sensor_study_v1/manifest.json} \\
+    Hình báo cáo và thông tin nguồn & \texttt{report/figures/} và \texttt{report/figures/provenance.json} \\
+    Protocol 2.0 và kịch bản thuyết trình 20 phút & \texttt{docs/research/protocol\_v2.md}, \texttt{docs/research/presentation\_story\_20min.md} \\
+    Mã thực nghiệm bổ sung (E3, E4a, E5) và kiểm thử & \texttt{har\_project/academic\_v2.py}, \texttt{tests/test\_academic\_v2.py} \\
+    Kết quả Protocol 2.0, 4 hình bổ sung và dấu kiểm tra & \texttt{results\_academic\_v2/} (\texttt{e3/e4/e5} CSV, \texttt{figures/}, \texttt{manifest.json}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section*{Cách kiểm tra trên máy có đủ hiện vật}
+\addcontentsline{toc}{section}{Cách kiểm tra trên máy có đủ hiện vật}
+
+Từ thư mục gốc, chạy lệnh dưới đây trong môi trường Python đã cài thư viện của dự án. Kết quả xác minh mong đợi ghi trạng thái \texttt{verified}, 9 lượt, 2.947 cửa sổ mỗi lượt và \texttt{cnn\_b} là mô hình được chọn. Checkpoint và cache chuẩn bị cần có tại đúng vị trí ghi trong lock.
+
+\begin{lstlisting}
+python -m har_project verify
+\end{lstlisting}
+
+Có thể mở notebook ở chế độ inspect để xem lại thiết kế, kết quả kiến trúc và khảo sát cảm biến. Nếu tái chạy smoke hoặc train, notebook sẽ lưu kết quả vào thư mục mới dưới \path{notebook_runs}. Các chỉ số từ lượt tái chạy dùng validation; kết quả test chính thức được trình bày từ hiện vật đã khóa.

@@ -1,0 +1,76 @@
+% ==============================================================================
+% TRANG BÌA CHÍNH (ĐỒNG BỘ PHONG CÁCH MẪU CREDITSEG — KHUNG KÉP ĐEN + LOGO SGU)
+% ==============================================================================
+\newgeometry{left=2.5cm,right=2.5cm,top=2.2cm,bottom=2.2cm}
+\begin{titlepage}
+\thispagestyle{empty}
+
+% Khung viền kép màu đen chuẩn học thuật
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=1.4pt, color=black]
+    ($(current page.north west) + (2.0cm,-1.8cm)$)
+    rectangle
+    ($(current page.south east) + (-1.8cm,1.8cm)$);
+  \draw[line width=0.5pt, color=black]
+    ($(current page.north west) + (2.15cm,-1.95cm)$)
+    rectangle
+    ($(current page.south east) + (-1.95cm,1.95cm)$);
+\end{tikzpicture}
+
+\begin{center}
+  \vspace*{0.4cm}
+  {\fontsize{12}{15}\selectfont\bfseries UBND TP. HỒ CHÍ MINH}\\[3pt]
+  {\fontsize{13}{16}\selectfont\bfseries TRƯỜNG ĐẠI HỌC SÀI GÒN}\\[3pt]
+  {\fontsize{12}{15}\selectfont\bfseries KHOA TOÁN -- ỨNG DỤNG}
+
+  \vspace{0.8cm}
+
+  \includegraphics[width=3.9cm]{logo_sgu.jpg}
+
+  \vspace{0.8cm}
+
+  {\fontsize{12.5}{16}\selectfont\bfseries HỌC PHẦN: PHƯƠNG PHÁP NGHIÊN CỨU KHOA HỌC\\
+  TRONG KHOA HỌC DỮ LIỆU}
+
+  \vspace{0.55cm}
+
+  {\fontsize{12}{15}\selectfont Đề tài:}
+
+  \vspace{0.35cm}
+
+  {\fontsize{14}{20}\selectfont\bfseries
+    NGHIÊN CỨU VÀ TÁI HIỆN MỘT PHẦN MÔ HÌNH\\
+    MẠNG NƠ-RON TÍCH CHẬP TRONG NHẬN DẠNG HOẠT ĐỘNG\\
+    CON NGƯỜI TỪ CẢM BIẾN ĐIỆN THOẠI THÔNG MINH
+  }
+
+  \vspace{0.75cm}
+
+  {\fontsize{12}{15}\selectfont\bfseries GIẢNG VIÊN HƯỚNG DẪN: THS. TRƯƠNG HOÀNG HUY}
+
+  \vspace{0.75cm}
+
+  {\fontsize{11.5}{14}\selectfont\bfseries Thành viên thực hiện}
+
+  \vspace{0.25cm}
+
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{L{7.2cm} C{3.4cm}}
+    \toprule
+    \textbf{Họ và tên} & \textbf{MSSV} \\
+    \midrule
+    Phạm Hoàng Tiến        & 3123580051 \\
+    Thạch Ngọc Thảo        & 3123580046 \\
+    Nguyễn Thái Tú         & 3123580058 \\
+    Biện Hữu Khang         & 3123580017 \\
+    Trần Nguyễn Minh Tiến  & 3123580052 \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+
+  {\fontsize{11.5}{14}\selectfont\bfseries Thành phố Hồ Chí Minh, tháng 12 năm 2026}
+  \vspace*{0.2cm}
+\end{center}
+\end{titlepage}
+\restoregeometry

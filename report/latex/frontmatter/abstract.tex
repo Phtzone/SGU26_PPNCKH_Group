@@ -1,0 +1,10 @@
+\frontsection{Tóm tắt}
+
+Báo cáo phân tích công trình của Ronao và Cho (2016) và tái hiện một phần phương pháp nhận dạng hoạt động con người bằng mạng nơ-ron tích chập một chiều. Đầu vào gồm 128 thời điểm trên chín kênh tín hiệu của UCI HAR. Nhóm chia dữ liệu theo người, chuẩn hóa bằng thống kê fit-train và so sánh ba kiến trúc cùng ba seed. CNN-B được chọn bằng Macro-F1 validation trước khi đánh giá trên test chính thức.
+
+Trên 2.947 cửa sổ của chín người giữ lại, CNN-B đạt Accuracy 91,53\% và Macro-F1 0,9161 trung bình qua ba seed. Baseline lớp phổ biến nhất đạt 18,22\% và 0,0514. Ngồi và đứng là cặp nhầm lẫn hai chiều nhiều nhất (74,3\%--78,4\% tổng lỗi), còn Accuracy theo người dao động từ 71,88\% (ID~10) đến 99,91\% (ID~24). Trong khảo sát khám phá năm nhóm tín hiệu, đầu vào đủ chín kênh có Macro-F1 validation cao nhất (0,9535). Ở giai đoạn bổ sung học thuật (Protocol~2.0) trên cùng cách chia tách người, CNN-B đạt hiệu quả ngang ngửa Random Forest (92,03\%) và vượt trội trên hoạt động xuống cầu thang (Recall 98,33\% so với 91,90\% của RBF-SVM), nhưng thấp hơn RBF-SVM trên 561 đặc trưng thủ công (95,35\%) do đặc trưng thủ công tách tư thế tĩnh tốt hơn trên tập dữ liệu nhỏ. Phân tích t-SNE tầng \texttt{GlobalAveragePooling1D} và độ hiệu chỉnh xác suất (ECE 0,0318) làm rõ vùng chồng lấn ngồi--đứng và hiện tượng dịch chuyển phân bố ở người ID~10.
+
+Kết quả cho thấy CNN giản lược có thể phân loại sáu hoạt động ở người giữ lại trong UCI HAR, với mức hiệu quả khác nhau theo hoạt động và người. Khảo sát dùng một cách chia dữ liệu và chưa có đánh giá độc lập cho các nhóm tín hiệu. Báo cáo ghi lại cấu hình, checkpoint, dự đoán và dấu kiểm tra để có thể đối chiếu kết quả.
+
+\vspace{0.5cm}
+\noindent\textbf{Từ khóa:} nhận dạng hoạt động con người (HAR), UCI HAR, CNN 1D, cảm biến điện thoại, chia dữ liệu theo người, RBF-SVM, t-SNE, độ hiệu chỉnh xác suất (ECE).

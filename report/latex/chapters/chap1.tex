@@ -1,0 +1,56 @@
+\chapter{Giới thiệu và xác định vấn đề nghiên cứu}
+\label{chap:intro}
+
+\section{Bối cảnh và ý nghĩa}
+Nhận dạng hoạt động con người (Human Activity Recognition, HAR) là bài toán suy ra hoạt động từ dữ liệu quan sát. Điện thoại thông minh ghi được gia tốc và vận tốc góc theo thời gian. Khi đặt thiết bị tại eo, nhịp chuyển động và hướng của cơ thể tạo ra các mẫu tín hiệu có thể dùng để nhận biết đi bộ, lên hoặc xuống cầu thang, ngồi, đứng và nằm. Bộ dữ liệu UCI HAR cung cấp một thiết lập công khai để kiểm tra khả năng phân biệt sáu hoạt động này~\cite{anguita2013}.
+
+HAR có thể hỗ trợ theo dõi vận động hoặc xây dựng giao diện thích ứng theo ngữ cảnh. Trong các ứng dụng đó, chất lượng dự đoán trên người mới có ý nghĩa hơn việc nhận lại các cửa sổ từ người đã xuất hiện trong lúc huấn luyện. Hai người thực hiện cùng một hoạt động có thể khác nhau về nhịp bước, biên độ chuyển động hoặc cách mang thiết bị. Vì vậy, mô hình cần được đánh giá trên những người giữ lại hoàn toàn khỏi tập học trọng số.
+
+Tín hiệu được chia thành các cửa sổ ngắn để mô hình nhận một đầu vào có kích thước cố định. Trong UCI HAR, hai cửa sổ liền kề có thể dùng chung một nửa số mẫu thời gian. Nếu chia ngẫu nhiên ở cấp cửa sổ, dữ liệu hai bên có thể chứa những đoạn tín hiệu rất giống nhau của cùng một người. Chia theo người giúp thiết kế đánh giá gần hơn với câu hỏi về khả năng khái quát hóa~\cite{anguita2013}.
+
+\section{Phát biểu vấn đề}
+Mỗi đầu vào của bài toán là một ma trận $128 \times 9$, trong đó các hàng là thời điểm và các cột là kênh tín hiệu. Đầu ra là một trong sáu nhãn hoạt động. Nhóm kiểm tra liệu CNN một chiều học trực tiếp trên các chuỗi này có phân loại được dữ liệu của người mới và những lớp hoặc người nào còn có sai số lớn.
+
+Ronao và Cho dùng CNN để học các đặc trưng cục bộ và kết hợp chúng qua nhiều lớp~\cite{ronao2016}. Nhóm chọn công trình này để phân tích mối liên hệ giữa câu hỏi, kiến trúc và bằng chứng thực nghiệm. Thực nghiệm của nhóm tái hiện một phần nguyên lý đó bằng các CNN giản lược, với điều kiện huấn luyện và quy trình đánh giá được mô tả riêng.
+
+\section{Mục tiêu nghiên cứu}
+Mục tiêu thứ nhất là giải thích vì sao tích chập theo thời gian phù hợp với dữ liệu gia tốc và vận tốc góc, đồng thời xác định bằng chứng nào trong bài báo hỗ trợ lựa chọn đó. Mục tiêu thứ hai là thiết kế thực nghiệm có thể kiểm tra lại, từ tệp tín hiệu nguồn tới từng dự đoán. Mục tiêu thứ ba là đánh giá kết quả ở mức toàn bộ test, từng lớp và từng người tham gia.
+
+Nhóm triển khai ba cấu hình CNN-A, CNN-B và CNN-C, dùng cùng cách chia dữ liệu và cùng ba seed. Baseline luôn dự đoán lớp phổ biến nhất trong fit-train. Cách so sánh này kiểm tra liệu tín hiệu có đem lại giá trị dự đoán so với một mốc tối thiểu. Mốc tham chiếu mạnh hơn như SVM thuộc hướng mở rộng.
+
+\section{Câu hỏi nghiên cứu}
+Các câu hỏi nghiên cứu và loại bằng chứng tương ứng được tổng hợp trong Bảng~\ref{tab:rqs}.
+
+\begin{table}[H]
+  \centering
+  \caption{Câu hỏi nghiên cứu và loại bằng chứng}
+  \label{tab:rqs}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{C{1.3cm} L{5.8cm} Y}
+    \toprule
+    \textbf{Mã} & \textbf{Câu hỏi} & \textbf{Bằng chứng} \\
+    \midrule
+    RQ1 & Vì sao CNN phù hợp với chuỗi cảm biến? & Phân tích phép tích chập, trường tiếp nhận và phương pháp trong~\cite{ronao2016}. \\
+    RQ2 & CNN-B phân loại người mới tốt đến mức nào? & Accuracy và Macro-F1 trên test chính thức, so với baseline. \\
+    RQ3 & Những hoạt động nào thường bị nhầm? & Precision, Recall, F1 từng lớp và số lỗi hai chiều trong ma trận nhầm lẫn. \\
+    RQ4 & Ba cấu hình khác nhau thế nào về kết quả và chi phí? & Chỉ số từng seed, trung bình, độ lệch chuẩn, tham số và thời gian huấn luyện. \\
+    RQ5 & Có thể đối chiếu kết quả với bài gốc tới mức nào? & Đối chiếu dữ liệu, kiến trúc, tối ưu hóa và quy trình đánh giá. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Mỗi câu hỏi gắn với một đơn vị phân tích. Chỉ số toàn bộ test dùng cửa sổ làm đơn vị tính điểm. Phân tích theo người tổng hợp các cửa sổ của từng ID và mô tả mức chênh lệch giữa những người trong test. Độ lệch chuẩn qua seed mô tả biến động giữa các lần huấn luyện trên cùng cách chia.
+
+\section{Giả thuyết và tiêu chí đối chiếu}
+H1 dự kiến CNN-B vượt baseline lớp phổ biến nhất về Accuracy và Macro-F1 trên test. Nhóm đối chiếu hai chỉ số ở từng seed và số trung bình. So sánh này cho thấy mức cải thiện so với một quy tắc dự đoán cố định trên cùng tập đánh giá.
+
+H2 dự kiến ngồi và đứng là một cặp nhầm lẫn nổi bật. Hai hoạt động tĩnh có thể tạo ra ít biến thiên động học, nên việc phân biệt có thể phụ thuộc nhiều hơn vào hướng và thành phần gia tốc tổng. Nhóm cộng số lỗi ngồi thành đứng và đứng thành ngồi ở từng seed, rồi đối chiếu tổng này với các cặp lớp còn lại. Giải thích về tín hiệu là giả thuyết cơ chế cần được kiểm tra riêng.
+
+H3 khảo sát sự thay đổi kết quả giữa ba cấu hình. Việc thêm tầng tích chập làm thay đổi đồng thời số tham số và phần tín hiệu mà mỗi đặc trưng có thể quan sát. Vì vậy, kết quả E2 mô tả ba cấu hình đã thử và được kiểm chứng thêm bằng kiểm định thống kê ghép cặp. Đề cương còn nêu H4 về khả năng cạnh tranh của CNN với SVM; giả thuyết này được kiểm chứng trong gói thực nghiệm bổ sung Protocol~2.0 (E3) bằng RBF-SVM và Random Forest trên 561 đặc trưng thủ công theo đúng cùng cách chia tách người.
+
+\section{Đối tượng và phạm vi}
+Đề tài sử dụng bản UCI HAR gồm 30 người tham gia, biểu diễn mỗi cửa sổ bằng chín chuỗi đã được bộ dữ liệu xử lý. Nhóm giữ test chính thức và dành riêng bốn người từ train chính thức để làm validation. Báo cáo tập trung vào nhận dạng sáu hoạt động đã có nhãn, ở thiết lập điện thoại đặt tại eo trong dữ liệu nguồn~\cite{anguita2013}.
+
+Sau khi hoàn tất test chính, nhóm thực hiện một khảo sát khám phá trên năm nhóm kênh đầu vào. Khảo sát này dùng CNN-B, cùng ba seed và cùng validation. Phần phân tích người mới và lỗi ngồi--đứng đọc lại dự đoán test đã lưu. Các bảng khảo sát cảm biến phản ánh hiệu quả trên bốn người validation.
+
+Sáu chương lần lượt trình bày câu hỏi nghiên cứu, cơ sở lý thuyết, phân tích bài gốc, thiết kế thực nghiệm, kết quả và hướng phát triển. Phụ lục ghi vị trí mã nguồn và các hiện vật dùng để kiểm tra lại bảng, hình và dự đoán.

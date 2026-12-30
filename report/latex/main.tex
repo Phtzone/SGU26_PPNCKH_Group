@@ -1,0 +1,253 @@
+% !TEX program = xelatex
+% Báo cáo Nghiên cứu Khoa học — Trường Đại học Sài Gòn (Khoa Toán - Ứng dụng)
+% Định dạng chuẩn học thuật (đồng bộ phong cách mẫu CreditSeg)
+% Biên dịch bằng XeLaTeX + BibTeX:
+%   xelatex main.tex
+%   bibtex main
+%   xelatex main.tex
+%   xelatex main.tex
+
+\documentclass[12pt,a4paper,oneside]{report}
+
+% --- Font chữ & Tiếng Việt (XeLaTeX) ---
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}%
+}{%
+  \setmainfont{TeX Gyre Termes}%
+}
+\IfFontExistsTF{Consolas}{%
+  \setmonofont[Scale=0.88]{Consolas}%
+}{%
+  \setmonofont[Scale=0.88]{DejaVu Sans Mono}%
+}
+\defaultfontfeatures{Ligatures=TeX}
+
+% --- Căn lề chuẩn báo cáo/luận văn Việt Nam (A4: trái 3.5cm, phải 2.0cm, trên/dưới 2.5cm) ---
+\usepackage[a4paper,left=3.5cm,right=2.0cm,top=2.5cm,bottom=2.5cm]{geometry}
+
+% --- Giãn dòng & đoạn văn ---
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{6pt}
+\usepackage{indentfirst}
+
+% --- Toán học, bảng biểu, hình ảnh ---
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+
+% --- Màu sắc tối giản chuẩn in ấn ---
+\definecolor{codebg}{RGB}{246, 248, 250}
+
+% --- Định dạng caption Bảng và Hình (khớp mẫu CreditSeg: Bảng 1.1: / Hình 2.1:) ---
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  labelsep=colon,
+  justification=centering,
+  singlelinecheck=false
+}
+\captionsetup[table]{position=top, skip=6pt}
+\captionsetup[figure]{position=bottom, skip=6pt}
+
+% --- Cột bảng tiện ích ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\tablesource}[1]{\par\vspace{3pt}\noindent\footnotesize\textit{Nguồn dữ liệu: #1}\par}
+
+% --- Việt hóa các tiêu đề tự động ---
+\renewcommand{\chaptername}{CHƯƠNG}
+\renewcommand{\appendixname}{PHỤ LỤC}
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listtablename}{DANH SÁCH CÁC BẢNG}
+\renewcommand{\listfigurename}{DANH SÁCH CÁC HÌNH}
+\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+
+% --- Định dạng tiêu đề Chương / Mục (căn giữa 2 dòng giống mẫu CreditSeg) ---
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\fontsize{14}{18}\selectfont\bfseries\centering}
+  {\MakeUppercase{\chaptername}\ \thechapter}
+  {6pt}
+  {\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+
+\titleformat{\section}
+  {\normalfont\fontsize{13}{16}\selectfont\bfseries}
+  {\thesection.}
+  {0.6em}
+  {}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\fontsize{12}{15}\selectfont\bfseries\itshape}
+  {\thesubsection.}
+  {0.6em}
+  {}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% --- Định dạng Mục lục, Danh sách bảng, Danh sách hình (khớp mẫu CreditSeg) ---
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\hspace*{\fill}\fontsize{14}{18}\selectfont\bfseries}
+\renewcommand{\cftaftertoctitle}{\hspace*{\fill}}
+\renewcommand{\cftlottitlefont}{\hspace*{\fill}\fontsize{14}{18}\selectfont\bfseries}
+\renewcommand{\cftafterlottitle}{\hspace*{\fill}}
+\renewcommand{\cftloftitlefont}{\hspace*{\fill}\fontsize{14}{18}\selectfont\bfseries}
+\renewcommand{\cftafterloftitle}{\hspace*{\fill}}
+\renewcommand{\cftchapleader}{\hfill}
+\setlength{\cfttabnumwidth}{3.0em}
+\setlength{\cftfignumwidth}{3.0em}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftbeforelottitleskip}{0pt}
+\setlength{\cftbeforeloftitleskip}{0pt}
+
+% --- Trang sạch không header, chỉ đánh số trang căn giữa dưới chân (khớp mẫu CreditSeg) ---
+\pagestyle{plain}
+
+% --- Trích dẫn và siêu liên kết (đen trắng chuẩn in ấn) ---
+\usepackage{cite}
+\usepackage{url}
+\usepackage[
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={Phạm Hoàng Tiến, Thạch Ngọc Thảo, Nguyễn Thái Tú, Biện Hữu Khang, Trần Nguyễn Minh Tiến},
+  pdftitle={Nghiên cứu và tái hiện một phần mô hình mạng nơ-ron tích chập trong nhận dạng hoạt động con người từ cảm biến điện thoại thông minh}
+]{hyperref}
+
+% --- Đánh số Bảng/Hình theo chương ---
+\numberwithin{table}{chapter}
+\numberwithin{figure}{chapter}
+
+% --- Định dạng khối mã lệnh ---
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  xleftmargin=0.8em,
+  xrightmargin=0.8em,
+  aboveskip=8pt,
+  belowskip=8pt
+}
+
+% --- Khởi tạo trang tiền mục không đánh số chương ---
+\newcommand{\frontsection}[1]{%
+  \clearpage
+  \phantomsection
+  \addcontentsline{toc}{chapter}{#1}%
+  \begin{center}
+    {\fontsize{14}{18}\selectfont\bfseries\MakeUppercase{#1}}
+  \end{center}
+  \vspace{8pt}
+}
+
+\begin{document}
+
+% ==============================================================================
+% TRANG BÌA (KHÔNG ĐÁNH SỐ TRANG)
+% ==============================================================================
+\input{frontmatter/cover}
+
+% ==============================================================================
+% PHẦN TIỀN MỤC (ĐÁNH SỐ LA MÃ TỪ i)
+% ==============================================================================
+\clearpage
+\pagenumbering{roman}
+\setcounter{page}{1}
+\pagestyle{plain}
+
+\input{frontmatter/declaration}
+\input{frontmatter/abstract}
+
+% Mục lục tự động
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Mục lục}
+\tableofcontents
+
+% Danh sách các chữ viết tắt
+\input{frontmatter/abbreviations}
+
+% Danh sách các bảng
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh sách các bảng}
+\listoftables
+
+% Danh sách các hình
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh sách các hình}
+\listoffigures
+
+% ==============================================================================
+% PHẦN NỘI DUNG CHÍNH
+% ==============================================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{plain}
+
+\input{chapters/chap1}
+\input{chapters/chap2}
+\input{chapters/chap3}
+\input{chapters/chap4}
+\input{chapters/chap5}
+\input{chapters/chap6}
+
+% ==============================================================================
+% TÀI LIỆU THAM KHẢO
+% ==============================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+\titleformat{\chapter}[display]
+  {\normalfont\fontsize{14}{18}\selectfont\bfseries\centering}
+  {}
+  {0pt}
+  {\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-16pt}{14pt}
+\bibliographystyle{plain}
+\bibliography{references}
+
+\subsection*{Nguồn dữ liệu thực nghiệm}
+Tín hiệu và tệp mô tả đi kèm được lưu trong \texttt{Dataset/UCI HAR Dataset}. Các bảng và hình của nhóm sử dụng những hiện vật liệt kê ở Phụ lục~\ref{app:artifacts}. Vị trí trích dẫn chi tiết của bài gốc và các công trình liên quan được ghi trong \texttt{docs/research/literature-matrix.md}.
+
+% ==============================================================================
+% PHỤ LỤC
+% ==============================================================================
+\appendix
+\renewcommand{\chaptername}{\appendixname}
+\titleformat{\chapter}[display]
+  {\normalfont\fontsize{14}{18}\selectfont\bfseries\centering}
+  {\MakeUppercase{\appendixname}\ \thechapter}
+  {6pt}
+  {\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+
+\input{chapters/appendix_a}
+
+\end{document}

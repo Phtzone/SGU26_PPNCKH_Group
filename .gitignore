@@ -1,13 +1,38 @@
+# Python & virtual environment
 .venv/
 .cache/
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+
+# Large training artifacts & scratch runs
 results/prepared/
 results/runs/**/model.keras
 results/runs/**/checkpoint.keras
+results_reproduction/
+results_academic_v2_repro/
 notebook_runs/
 practical_results/smoke*/
 practical_results/**/model.keras
 practical_results/**/checkpoint.keras
 
+# LaTeX build artifacts
+report/latex/*.aux
+report/latex/*.bbl
+report/latex/*.blg
+report/latex/*.fdb_latexmk
+report/latex/*.fls
+report/latex/*.lof
+report/latex/*.log
+report/latex/*.lot
+report/latex/*.out
+report/latex/*.synctex.gz
+report/latex/*.toc
+report/latex/main.pdf
+
+# OS & Office temporary files
+.DS_Store
+Thumbs.db
+~$*.docx
+~$*.pptx
+~$*.xlsx

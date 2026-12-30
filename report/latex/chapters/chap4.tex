@@ -1,0 +1,127 @@
+\chapter{Thiết kế thực nghiệm tái hiện một phần}
+\label{chap:design}
+
+\section{Các thực nghiệm và biến so sánh}
+E1 đánh giá CNN-B và baseline lớp phổ biến nhất trên cùng test UCI HAR. E2 bổ sung CNN-A và CNN-C để so sánh ba cấu hình có độ sâu khác nhau. Biến quan sát gồm Accuracy, Macro-F1, chỉ số từng lớp, ma trận nhầm lẫn và thời gian huấn luyện. Cả ba CNN dùng chung cách chia theo người, đầu vào chín kênh và các seed 42, 123, 2026. Mỗi lượt bắt đầu bằng một mô hình và optimizer mới.
+
+E1 và E2 dùng cùng chín lượt huấn luyện chính thức, với ba lượt cho mỗi cấu hình. Một lượt smoke một epoch được lưu riêng để kiểm tra kỹ thuật. Nhóm sử dụng dự đoán từ các checkpoint được chọn theo validation loss. Các chỉ số mỗi seed được lưu trước khi tính trung bình và độ lệch chuẩn mẫu.
+
+\section{Quy trình và công cụ}
+Quy trình năm bước từ chuẩn bị dữ liệu đến xác minh hiện vật được trình bày tại Bảng~\ref{tab:pipeline_steps}.
+
+\begin{table}[H]
+  \centering
+  \caption{Các bước tạo và kiểm tra kết quả}
+  \label{tab:pipeline_steps}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{L{2.8cm} Y Y}
+    \toprule
+    \textbf{Bước} & \textbf{Thao tác} & \textbf{Hiện vật chính} \\
+    \midrule
+    1. Chuẩn bị & Đọc tín hiệu và ghép nhãn, chia theo người, fit chuẩn hóa. & Mảng dữ liệu, index chia tập, thống kê và SHA-256. \\
+    2. Huấn luyện & Chạy từng cấu hình và seed, chọn checkpoint theo validation loss. & Cấu hình, lịch sử epoch, checkpoint, xác suất và điểm validation. \\
+    3. Khóa & Xếp hạng theo Macro-F1 validation và xác minh bằng chứng. & Protocol lock ghi lựa chọn, danh sách lượt và dấu kiểm tra. \\
+    4. Đánh giá test & Chấm các checkpoint đã khóa trên test chính thức. & Dự đoán từng cửa sổ, chỉ số và hình phân tích. \\
+    5. Xác minh & Đối chiếu SHA-256, nhãn, chỉ số và dự đoán đã lưu. & Trạng thái xác minh và các bảng có thể kiểm tra lại. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Môi trường tham chiếu dùng Python~3.12 và TensorFlow~2.21.0 trên CPU. NumPy xử lý mảng cửa sổ, scikit-learn tính chỉ số, pandas tổng hợp bảng và Matplotlib xuất hình. Notebook nghiên cứu trình bày trực tiếp các ô dựng và huấn luyện mô hình. Pipeline dòng lệnh thực hiện quy trình khóa và đánh giá test chính thức.
+
+\section{Ghép tín hiệu và kiểm tra chất lượng}
+Pipeline đọc chín tệp \texttt{Inertial Signals} theo thứ tự gia tốc cơ thể $X/Y/Z$, vận tốc góc $X/Y/Z$, gia tốc tổng $X/Y/Z$. Mỗi dòng có 128 giá trị. Nối chín kênh cùng chỉ số tạo ma trận một cửa sổ; gom tất cả cửa sổ tạo tensor $(N, 128, 9)$. Cùng chỉ số dòng được dùng để đọc nhãn và ID người, giữ nguyên thứ tự nguồn.
+
+Trước khi ghép, mã kiểm tra số dòng trong mỗi kênh có bằng số nhãn và số ID hay không. Nhãn đầu vào phải là số nguyên từ 1 đến 6 và ID phải nằm trong khoảng 1--30. Mọi giá trị tín hiệu phải hữu hạn. Sau kiểm tra, nhãn được dịch về 0--5 để dùng với loss, còn tên hoạt động được giữ trong bảng điểm.
+
+\section{Chia tập theo người}
+Bốn ID 5, 11, 19 và 26 được dành làm validation trước huấn luyện. Mười bảy người còn lại của train chính thức tạo fit-train. Chín người thuộc test chính thức được giữ nguyên. Kiểm tra các tập ID và tập nhãn xác nhận ba tập tách biệt theo người và mỗi tập có đủ sáu hoạt động (Bảng~\ref{tab:split_dist}).
+
+\begin{table}[H]
+  \centering
+  \caption{Phân bố người và cửa sổ theo tập}
+  \label{tab:split_dist}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{L{3.0cm} C{2.0cm} C{2.2cm} Y}
+    \toprule
+    \textbf{Tập} & \textbf{Số người} & \textbf{Số cửa sổ} & \textbf{Vai trò} \\
+    \midrule
+    Fit-train       & 17 & 5.982 & Tính thống kê chuẩn hóa, học trọng số và chọn lớp baseline. \\
+    Validation      & 4  & 1.370 & Dừng sớm, chọn checkpoint và so sánh cấu hình. \\
+    Test chính thức & 9  & 2.947 & Đánh giá cuối các checkpoint đã khóa trên người giữ lại. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Một người có thể đóng góp số cửa sổ khác một người khác. Vì vậy Accuracy chung cho mỗi cửa sổ một trọng số như nhau. Để quan sát mức chênh theo người, nhóm tính thêm Accuracy cho từng ID. Trong protocol~1.0, tập fit-train giữ nguyên 5.982 cửa sổ khi huấn luyện các checkpoint chính thức.
+
+\section{Chuẩn hóa và kiểm soát rò rỉ}
+Nhóm tính trung bình và độ lệch chuẩn cho từng kênh bằng các trục cửa sổ và thời gian của fit-train. Thống kê dùng \texttt{float64}. Mỗi giá trị được trừ trung bình kênh rồi chia cho độ lệch chuẩn của kênh đó, với mẫu số tối thiểu $10^{-8}$ để xử lý kênh hằng. Sau phép biến đổi, mảng đầu vào được chuyển về \texttt{float32}.
+
+Validation và test dùng cùng bộ thống kê đã tính từ fit-train. Quy tắc này cho phép đánh giá cách chuẩn hóa sẽ hoạt động khi gặp dữ liệu của người mới. Mã lưu lại thống kê, index chia tập, dấu SHA-256 của các tệp nguồn, và dấu SHA-256 của mảng đã chuẩn bị. Những tệp này giúp đối chiếu các lượt chạy có dùng cùng dữ liệu hay không. Phân bố sáu hoạt động trên ba tập dữ liệu được minh họa trong Hình~\ref{fig:class_dist}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{fig_03.png}
+  \caption{Phân bố sáu hoạt động theo fit-train, validation và test. Số cửa sổ mỗi lớp phụ thuộc các người được giữ trong từng tập.}
+  \label{fig:class_dist}
+\end{figure}
+
+\subsection*{Vai trò của validation và test}
+Validation được dùng nhiều lần trong quá trình dừng sớm và chọn cấu hình. Vì các quyết định đã chịu ảnh hưởng từ validation, nhóm dùng test chính thức cho đánh giá cuối. Mô-đun huấn luyện chỉ lấy mảng fit-train và validation từ cache. Mô-đun đánh giá chỉ lấy mảng test sau bước xác minh lock.
+
+\section{Kiến trúc và cấu hình huấn luyện}
+Ba cấu hình CNN với độ sâu tăng dần và cùng phần phân loại được tóm tắt tại Bảng~\ref{tab:cnn_configs}.
+
+\begin{table}[H]
+  \centering
+  \caption{Ba cấu hình CNN dùng chung phần phân loại}
+  \label{tab:cnn_configs}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{C{2.0cm} Y R{2.4cm}}
+    \toprule
+    \textbf{Cấu hình} & \textbf{Khối tích chập và pooling} & \textbf{Số tham số} \\
+    \midrule
+    CNN-A & Conv1D 64, kernel 5 $\rightarrow$ MaxPool 2 & 7.494 \\
+    CNN-B & Conv1D 64, kernel 5 $\rightarrow$ MaxPool 2 $\rightarrow$ Conv1D 128, kernel 3 & 36.294 \\
+    CNN-C & Conv1D 64, kernel 5 $\rightarrow$ MaxPool 2 $\rightarrow$ Conv1D 128, kernel 3 $\rightarrow$ Conv1D 128, kernel 3 & 85.574 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Các tầng \texttt{Conv1D} dùng ReLU và padding \texttt{same}. Sau khối tích chập, mọi cấu hình dùng GAP, Dense 64 với ReLU, Dropout 0,3 và Dense 6 với softmax. Việc giữ chung phần cuối làm rõ khác biệt trong khối tích chập, trong khi số tham số và trường tiếp nhận vẫn thay đổi giữa ba mạng. Thiết lập huấn luyện chung được ghi trong Bảng~\ref{tab:train_setup}.
+
+\begin{table}[H]
+  \centering
+  \caption{Thiết lập huấn luyện chung}
+  \label{tab:train_setup}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{L{4.8cm} Y}
+    \toprule
+    \textbf{Tham số} & \textbf{Giá trị} \\
+    \midrule
+    Optimizer và learning rate & Adam với learning rate 0,001 \\
+    Hàm mất mát và batch size  & Sparse categorical cross-entropy, batch 64 \\
+    Số epoch tối đa            & 50 \\
+    Dừng sớm                   & Theo validation loss, patience 8, khôi phục trọng số tốt nhất \\
+    Checkpoint                 & Mô hình tại validation loss thấp nhất \\
+    Seed và xáo trộn           & 42, 123 và 2026. Chỉ xáo trộn fit-train. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Mỗi lượt đặt lại seed cho Python, NumPy và TensorFlow, đồng thời bật toán tử quyết định được. Lịch sử lưu loss và Accuracy theo epoch; cấu hình lưu phiên bản thư viện và thông tin thiết bị. Khi kết thúc, checkpoint được nạp lại để tính xác suất validation. Thời gian huấn luyện phản ánh số epoch thực tế và điều kiện CPU của các lượt tham chiếu.
+
+\section{Baseline và thước đo}
+Baseline luôn dự đoán lớp nằm, dựa trên 1.139 cửa sổ thuộc lớp này trong 5.982 mẫu fit-train. Mốc này cho thấy hiệu quả có thể đạt được khi chỉ biết phân bố nhãn trong dữ liệu học. Nhóm chấm baseline và các CNN trên cùng test.
+
+Accuracy bằng số cửa sổ dự đoán đúng chia cho tổng số cửa sổ. Với một lớp, Precision đo tỷ lệ đúng trong các dự đoán thuộc lớp đó. Recall đo tỷ lệ mẫu thật của lớp được nhận ra. F1 là trung bình điều hòa của Precision và Recall. Macro-F1 lấy trung bình đều F1 của sáu lớp. Khi mẫu số của một chỉ số bằng 0, quy trình dùng giá trị 0 và vẫn giữ đủ sáu lớp.
+
+Ma trận nhầm lẫn đặt lớp thật theo hàng và lớp dự đoán theo cột. Ô ngoài đường chéo cho biết số mẫu bị nhầm theo một chiều. Tổng hai ô đối xứng đo mức nhầm lẫn hai chiều của một cặp. Nhóm dùng các bảng theo seed để tính trung bình và độ lệch chuẩn mẫu với ba lần huấn luyện trên cùng test.
+
+\section{Khóa lựa chọn trước khi đánh giá test}
+Nhóm xếp hạng bằng Macro-F1 validation trung bình qua ba seed, làm tròn tới bốn chữ số thập phân. Nếu bằng nhau, quy tắc ưu tiên cấu hình có ít tham số hơn. Trước khi tạo lock, từng checkpoint được kiểm tra tên, kiến trúc, số tham số và xác suất dự đoán validation so với tệp đã lưu. Lock ghi dấu SHA-256 cho dữ liệu, mã, protocol và bằng chứng của chín lượt.
+
+Sau khi khóa, nhóm đánh giá đủ chín checkpoint trong một đợt. Mỗi dự đoán test lưu index, subject, nhãn thật, nhãn dự đoán và sáu xác suất. Lệnh \texttt{python -m har\_project verify} xác minh tệp và tính lại chỉ số từ CSV. Thiết kế giữ quyết định chọn mô hình có thể kiểm tra độc lập với kết quả test.
+
+Phần khảo sát cảm biến được thực hiện sau đợt test. Thiết kế dùng CNN-B với năm nhóm tín hiệu, mỗi nhóm ba seed, cùng split và cùng tiêu chí checkpoint. Mỗi nhóm được chuẩn hóa theo fit-train trên các kênh đã chọn. Kết quả nhóm kênh chỉ được chấm trên validation.

@@ -1,0 +1,89 @@
+\chapter{Tổng quan nghiên cứu và cơ sở lý thuyết}
+\label{chap:theory}
+
+\section{Nhận dạng hoạt động từ cửa sổ tín hiệu}
+HAR dựa trên cảm biến thường gồm các bước ghi tín hiệu, xử lý, phân đoạn, biểu diễn và phân loại~\cite{zhang2022}. Trong bài toán phân loại cửa sổ, một đoạn tín hiệu hữu hạn được gán một nhãn. Chiều dài cửa sổ quyết định lượng ngữ cảnh mà mô hình nhận được. Đoạn quá ngắn có thể bỏ qua một phần chu kỳ bước chân. Đoạn dài hơn có thể chứa nhiều chuyển động hoặc che mờ thời điểm chuyển tư thế.
+
+Một cửa sổ đa biến ghi nhiều đại lượng tại cùng các thời điểm. Những thay đổi đồng thời trên các trục có thể giúp nhận biết động tác. Ví dụ, mẫu dao động gia tốc lặp lại cùng sự thay đổi vận tốc góc có thể là dấu hiệu của chuyển động có chu kỳ. Các tư thế tĩnh có thể mang thông tin trong thành phần gia tốc liên quan đến hướng thiết bị, dù dao động theo thời gian nhỏ hơn.
+
+\section{Gia tốc và vận tốc góc}
+Gia tốc kế ghi gia tốc theo ba trục. Bộ UCI HAR cung cấp gia tốc tổng và gia tốc cơ thể dưới dạng hai biểu diễn liên quan từ cùng nguồn đo. Thành phần gia tốc cơ thể được xây dựng sau khi tách phần trọng lực trong bước xử lý của bộ dữ liệu. Con quay hồi chuyển ghi vận tốc góc theo ba trục, mô tả tốc độ quay của thiết bị~\cite{anguita2013}. Các nhóm tín hiệu sử dụng trong đồ án được tóm tắt tại Bảng~\ref{tab:signal_groups}.
+
+\begin{table}[H]
+  \centering
+  \caption{Các nhóm tín hiệu dùng trong đồ án}
+  \label{tab:signal_groups}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{L{3.5cm} C{2.0cm} Y}
+    \toprule
+    \textbf{Nhóm tín hiệu} & \textbf{Số kênh} & \textbf{Thông tin có thể khai thác} \\
+    \midrule
+    Gia tốc cơ thể & 3 & Dao động gắn với chuyển động của cơ thể. \\
+    Vận tốc góc    & 3 & Biến thiên tốc độ quay của thiết bị. \\
+    Gia tốc tổng   & 3 & Chuyển động và thành phần có liên quan tới hướng so với trọng lực. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ba nhóm tạo thành chín kênh đầu vào. Hai biểu diễn gia tốc có thể cung cấp thông tin bổ sung hoặc trùng lặp. Khi đánh giá từng tổ hợp, kết quả còn phụ thuộc kiến trúc, số tham số và nhóm người được dùng để chấm điểm.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig_01.png}
+  \caption{Minh họa vị trí đeo smartphone tại eo (50~Hz) và hệ tọa độ ba trục ($X, Y, Z$) của gia tốc kế cùng con quay hồi chuyển tích hợp (MEMS IMU) trong thí nghiệm UCI HAR.}
+  \label{fig:imu_setup}
+\end{figure}
+
+\section{Bộ dữ liệu UCI HAR}
+Anguita và cộng sự xây dựng bộ UCI HAR từ 30 người thực hiện sáu hoạt động với điện thoại đặt tại eo~\cite{anguita2013}. Bộ dữ liệu chia chính thức 21 người cho train và 9 người cho test. Tín hiệu được lấy mẫu ở 50~Hz, phân thành cửa sổ 128 thời điểm, tương đương 2,56 giây, với mức chồng lấn 50\%. Bản dữ liệu dùng trong đề tài đã có các cửa sổ sau bước xử lý tín hiệu.
+
+Mỗi cửa sổ có ba thành phần cần giữ đúng liên kết. Chín dòng tương ứng từ các tệp tín hiệu tạo thành đầu vào. Dòng cùng chỉ số trong tệp nhãn xác định hoạt động. Dòng trong tệp subject xác định người tham gia. Khi cần tạo validation hoặc tính lỗi theo người, chỉ số subject cho phép giữ toàn bộ cửa sổ của cùng một người trong một tập. Hình~\ref{fig:sample_window} minh họa chín kênh của một cửa sổ đi bộ mẫu.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_02.png}
+  \caption{Ví dụ chín kênh của một cửa sổ đi bộ trong official train. Các tín hiệu được vẽ trước bước chuẩn hóa của nhóm.}
+  \label{fig:sample_window}
+\end{figure}
+
+\section{Tín hiệu cửa sổ và đặc trưng tính sẵn}
+Các tệp \texttt{Inertial Signals} lưu chuỗi thời gian mà CNN của nhóm sử dụng. Các tệp \texttt{X\_train.txt} và \texttt{X\_test.txt} chứa 561 đặc trưng tính sẵn cho mỗi cửa sổ. Đặc trưng thống kê hoặc phổ giúp dùng các bộ phân loại trên vector cố định, chẳng hạn SVM trong nghiên cứu xây dựng dữ liệu~\cite{anguita2013}. Nếu đặt SVM trên 561 đặc trưng cạnh CNN trên chuỗi, phép so sánh phản ánh cả sự khác biệt về đầu vào lẫn thuật toán phân loại.
+
+\section{Tích chập một chiều và trường tiếp nhận}
+Một bộ lọc \texttt{Conv1D} trượt dọc trục thời gian. Ở mỗi vị trí, nó tính tổng có trọng số của một nhóm mẫu liên tiếp trên các kênh đầu vào, cộng độ lệch rồi chuyển qua hàm kích hoạt. Với kernel dài 5, lớp đầu của nhóm lấy thông tin từ năm vị trí thời gian lân cận cho mỗi giá trị đầu ra. Cùng bộ trọng số được tái sử dụng ở mọi vị trí, nên một mẫu cục bộ có thể được phát hiện dù nó xuất hiện sớm hay muộn trong cửa sổ.
+
+Trường tiếp nhận là phần tín hiệu đầu vào có thể ảnh hưởng đến một giá trị đặc trưng. Lớp tích chập thứ hai xử lý đầu ra của lớp trước, vì vậy có thể kết hợp nhiều mẫu cục bộ thành dấu hiệu trên phạm vi dài hơn. Với stride 1 cho tích chập và stride 2 cho pooling, trường tiếp nhận danh nghĩa tại mỗi vị trí sau khối tích chập của CNN-A, CNN-B và CNN-C lần lượt là 6, 10 và 14 mẫu. Đây là kích thước theo cấu trúc mạng, còn mức ảnh hưởng thực tế phụ thuộc trọng số đã học và vị trí gần biên.
+
+\section{Từ đặc trưng đến xác suất lớp}
+ReLU đặt đầu ra âm về 0 và giữ giá trị dương. Max pooling lấy giá trị lớn nhất trong mỗi nhóm hai vị trí, giảm chiều thời gian và giữ đáp ứng mạnh của bộ lọc. Global average pooling (GAP) lấy trung bình theo thời gian cho từng kênh đặc trưng. Hai phép tổng hợp làm gọn biểu diễn và có thể làm mất thông tin về thứ tự hoặc vị trí xuất hiện của tín hiệu.
+
+Vector sau GAP đi qua lớp Dense 64 có ReLU. Dropout với tỷ lệ 0,3 được dùng trong lúc huấn luyện để giảm phụ thuộc quá mức vào một số đơn vị. Lớp Dense cuối sinh sáu điểm số, sau đó softmax chuyển chúng thành sáu xác suất có tổng bằng 1. Nhãn dự đoán là lớp có xác suất cao nhất.
+
+Nhóm dùng sparse categorical cross-entropy với nhãn nguyên từ 0 đến 5. Với một mẫu, loss là âm logarit xác suất mà mô hình gán cho lớp thật. Loss phản ánh cả độ tự tin, trong khi Accuracy chỉ quan tâm lớp có xác suất lớn nhất. Sự khác nhau này giải thích vì sao checkpoint có validation loss thấp nhất có thể khác epoch có Accuracy validation cao nhất.
+
+\section{Các hướng nghiên cứu liên quan}
+Vai trò của các công trình tham khảo chính được hệ thống hóa trong Bảng~\ref{tab:related_works}.
+
+\begin{table}[H]
+  \centering
+  \caption{Vai trò của các công trình tham khảo}
+  \label{tab:related_works}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{L{3.5cm} Y Y}
+    \toprule
+    \textbf{Công trình} & \textbf{Đóng góp liên quan} & \textbf{Vai trò trong đề tài} \\
+    \midrule
+    Anguita và cộng sự~\cite{anguita2013} & Công bố UCI HAR và thực nghiệm MC-SVM trên đặc trưng tính sẵn. & Xác định điều kiện ghi dữ liệu, nhãn và cách chia chính thức. \\
+    Ronao và Cho~\cite{ronao2016} & Dùng CNN học đặc trưng từ chuỗi cảm biến smartphone. & Cơ sở lập luận cho mạng tích chập và đối tượng phân tích chính. \\
+    Ordóñez và Roggen~\cite{ordonez2016} & Kết hợp lớp tích chập với LSTM trên dữ liệu thiết bị đeo. & Gợi ý cách mô hình hóa thứ tự thời gian sau lớp trích đặc trưng. \\
+    Oluwalade và cộng sự~\cite{oluwalade2021} & So sánh các tín hiệu từ smartphone và smartwatch trên WISDM. & Minh họa ảnh hưởng của thiết bị và lựa chọn nhóm cảm biến. \\
+    Zhang và cộng sự~\cite{zhang2022} & Tổng quan các mô hình học sâu, dữ liệu, nhãn và thách thức khái quát hóa. & Đặt kết quả UCI HAR vào phạm vi rộng hơn của HAR. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Những công trình này trả lời các câu hỏi khác nhau. Nghiên cứu UCI HAR cung cấp dữ liệu và mốc tham chiếu. Nghiên cứu CNN của Ronao và Cho xem xét khả năng học đặc trưng. Các nghiên cứu CNN--LSTM và phone/watch cho thấy thứ tự thời gian và thiết bị ghi có thể là biến quan trọng trong các thiết lập khác~\cite{ronao2016,anguita2013,ordonez2016,oluwalade2021}. Mỗi điểm số cần được đọc cùng bộ dữ liệu, bộ nhãn, vị trí đeo và quy tắc chia tập.
+
+Trong phạm vi đồ án, đóng góp là một thực nghiệm có thể truy nguyên từ dữ liệu tới dự đoán và phân tích lỗi trên người giữ lại. Nhóm áp dụng CNN nhỏ hơn để thuận tiện triển khai và để trình bày rõ vai trò của từng bước. Đánh giá theo người, theo lớp và theo tổ hợp tín hiệu bổ sung thông tin cho bảng Accuracy chung.
+
+Một hướng cần tách rõ là hiệu quả trên người mới trong cùng bộ dữ liệu và hiệu quả khi chuyển sang bối cảnh thu thập khác. UCI HAR cho phép kiểm tra câu hỏi đầu tiên trong thiết lập kiểm soát. Câu hỏi thứ hai cần dữ liệu độc lập với thiết bị, vị trí đặt hoặc điều kiện sử dụng khác~\cite{zhang2022}.

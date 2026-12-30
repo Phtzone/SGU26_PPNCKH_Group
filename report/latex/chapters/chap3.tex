@@ -1,0 +1,116 @@
+\chapter{Phân tích phương pháp nghiên cứu gốc}
+\label{chap:original_method}
+
+\section{Vấn đề và cách tiếp cận của Ronao và Cho}
+Ronao và Cho nghiên cứu nhận dạng hoạt động từ cảm biến smartphone và đặt câu hỏi liệu mạng học sâu có thể tự học biểu diễn hữu ích từ tín hiệu hay không~\cite[mục 1--3]{ronao2016}. Với quy trình dùng đặc trưng thủ công, người thiết kế phải chọn trước phép biến đổi, chẳng hạn thống kê trong miền thời gian hoặc đặc trưng phổ. CNN đưa bước học các bộ lọc vào cùng quy trình tối ưu hóa với bộ phân loại.
+
+Động cơ thứ nhất của tác giả là tương quan cục bộ. Những mẫu gần nhau theo thời gian có thể thuộc cùng chuyển động và mang thông tin chung. Tích chập giới hạn số vị trí mà một bộ lọc quan sát ở mỗi bước, phù hợp với giả định này. Động cơ thứ hai là cấu trúc phân cấp. Nhiều tầng có thể kết hợp các đáp ứng cục bộ thành đặc trưng trên đoạn dài hơn. Cùng một bộ lọc được dùng qua nhiều vị trí nên số trọng số phụ thuộc kích thước kernel và số kênh.
+
+Các lập luận trên giải thích lựa chọn kiến trúc. Bằng chứng thực nghiệm của tác giả đến từ các khảo sát cấu hình, so sánh Accuracy và kết quả từng hoạt động. Chỉ số phân loại cho thấy biểu diễn hữu ích trong điều kiện thử, còn việc gán ý nghĩa vật lý cụ thể cho từng bộ lọc sẽ cần phân tích bổ sung.
+
+\section{Đầu vào và thiết lập đánh giá}
+Mục~4.1 và Bảng~1 của bài báo mô tả 128 giá trị theo thời gian trên sáu kênh. Thiết lập chính dùng 7.352 cửa sổ train từ 21 người và 2.947 cửa sổ test từ 9 người~\cite[tr.~239]{ronao2016}. Đó cũng là phân hoạch chính thức của UCI HAR. Nhóm sử dụng thêm biểu diễn tín hiệu để tạo đầu vào chín kênh, đồng thời dành bốn người trong train để làm validation.
+
+Bài báo mô tả chuẩn hóa z-score và dùng validation để giữ mô hình tốt. Nội dung công bố được đối chiếu ở đây chưa xác định đầy đủ phạm vi lấy thống kê chuẩn hóa và cách chọn người hoặc cửa sổ cho validation. Hai yếu tố này có thể ảnh hưởng tới các chỉ số dùng trong chọn mô hình.
+
+\section{Kiến trúc và quy trình tối ưu hóa}
+Mạng của tác giả gồm khối tích chập, pooling và phần phân loại bằng MLP~\cite[mục 3.2]{ronao2016}. Tích chập rút ra các bản đồ đặc trưng từ tín hiệu đã chuẩn hóa. Pooling thu gọn các đáp ứng theo thời gian. Các tầng phía sau kết hợp đặc trưng để tạo dự đoán hoạt động. Số feature maps giới hạn số bộ lọc có thể học tại mỗi tầng, còn chiều dài kernel quy định phạm vi cục bộ của từng phép tính.
+
+Cấu hình đạt 94,79\% trong Bảng~5 được mô tả với ba tầng tích chập 96, 192 và 192 feature maps, tầng Dense 1.000 đơn vị và đầu ra 6 lớp. Kích thước kernel là 9, pooling là 3, và learning rate được chọn cho cấu hình là 0,02~\cite[mục 4.2]{ronao2016}. Tác giả tối ưu bằng stochastic gradient descent có momentum và xem xét nhiều thiết lập. Công trình thử tới 5.000 epoch trong quy trình được mô tả. Bảng~\ref{tab:arch_compare} đối chiếu các thành phần của kiến trúc gốc và CNN-B của nhóm.
+
+\begin{table}[H]
+  \centering
+  \caption{Các thành phần của kiến trúc gốc và CNN-B}
+  \label{tab:arch_compare}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{L{3.5cm} Y Y}
+    \toprule
+    \textbf{Thành phần} & \textbf{Cấu hình gốc đạt 94,79\%~\cite{ronao2016}} & \textbf{CNN-B của nhóm} \\
+    \midrule
+    Biểu diễn đầu vào & 128 thời điểm $\times$ 6 kênh & 128 thời điểm $\times$ 9 kênh \\
+    Các tầng tích chập & $96 \rightarrow 192 \rightarrow 192$ feature maps & $64 \rightarrow 128$ feature maps \\
+    Kernel và pooling & Kernel 9, pooling 3 & Kernel 5 và 3, max pooling 2 sau tầng đầu \\
+    Phần phân loại & Dense 1.000 và đầu ra 6 lớp & GAP, Dense 64, Dropout 0,3 và đầu ra 6 lớp \\
+    Tối ưu hóa & SGD có momentum & Adam, learning rate 0,001 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Các thay đổi của nhóm hướng tới một mạng gọn, dễ chạy và ghi vết trên CPU. GAP thay đổi cách tổng hợp chiều thời gian. Cách chia validation theo người và giới hạn epoch cũng làm thay đổi điều kiện tối ưu hóa. Những khác biệt này cần được đọc cùng kết quả đối chiếu ở Chương~\ref{chap:results}.
+
+\section{Thiết kế khảo sát siêu tham số}
+Tác giả xét cấu trúc và siêu tham số theo từng bước, giữ các lựa chọn đã có để khảo sát biến kế tiếp~\cite[mục 3.2.2--4.2 và Hình~4--6]{ronao2016}. Cách tìm kiếm tuần tự giảm số tổ hợp cần thử. Nó cho biết hiệu quả của một lựa chọn trong điều kiện các biến còn lại đang được giữ tại những giá trị cụ thể (Bảng~\ref{tab:orig_vars}).
+
+\begin{table}[H]
+  \centering
+  \caption{Các biến được khảo sát trong bài gốc}
+  \label{tab:orig_vars}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{L{3.2cm} Y Y}
+    \toprule
+    \textbf{Biến} & \textbf{Đặc tính thay đổi} & \textbf{Cách đọc bằng chứng} \\
+    \midrule
+    Số tầng & Độ sâu và cách kết hợp đặc trưng. & Đọc Accuracy theo cấu hình mạng được thử. \\
+    Số feature maps & Số bộ lọc và dung lượng mô hình. & Kết quả phụ thuộc số tầng cùng các thiết lập còn lại. \\
+    Kích thước kernel & Số vị trí thời gian bộ lọc quan sát trực tiếp. & Giá trị tốt trong khảo sát gắn với tín hiệu và thiết lập đó. \\
+    Kích thước pooling & Mức tổng hợp theo thời gian. & Đọc cùng độ phân giải và số tầng phía sau. \\
+    Learning rate & Độ lớn bước cập nhật của SGD. & Kết quả gắn với optimizer và các điều kiện huấn luyện đã chọn. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Tương tác giữa các biến là điểm quan trọng khi diễn giải. Ví dụ, kernel dài hơn trong mạng nông có thể tạo trường tiếp nhận gần với kernel ngắn hơn trong mạng sâu. Khi số lớp và số bộ lọc đổi đồng thời, Accuracy phản ánh tổng hợp các thay đổi đó. Khảo sát tuần tự cung cấp bằng chứng thực nghiệm về các cấu hình đã thử, với phạm vi phụ thuộc trình tự tìm kiếm.
+
+Đề tài giữ learning rate, batch size, cách chia, quy tắc checkpoint và seed giống nhau giữa CNN-A/B/C. Số lớp, số tham số và trường tiếp nhận vẫn thay đổi cùng nhau. Vì vậy, câu hỏi của nhóm là cấu hình nào đạt kết quả cao hơn trong cùng quy trình, với các điều kiện được ghi ở Chương~\ref{chap:design}.
+
+\section{Kết quả chính của bài gốc}
+Các mốc Accuracy chính tại Bảng~5 của Ronao và Cho~\cite{ronao2016} được tóm tắt trong Bảng~\ref{tab:orig_results}.
+
+\begin{table}[H]
+  \centering
+  \caption{Các mốc Accuracy tại Bảng~5 của Ronao và Cho~\cite{ronao2016}}
+  \label{tab:orig_results}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{L{3.2cm} C{2.3cm} Y}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Accuracy} & \textbf{Điều kiện cần lưu ý} \\
+    \midrule
+    HCF + SVM  & 94,61\% & Dùng nhóm đặc trưng thiết kế trước. \\
+    CNN + MLP  & 94,79\% & Dùng tín hiệu cảm biến với cấu hình CNN ba tầng đã chọn. \\
+    tFFT + CNN & 95,75\% & Bổ sung biến đổi tFFT và sử dụng cấu hình CNN một tầng với 200 feature maps. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Mốc 95,75\% gắn với một cấu hình đầu vào và mô hình riêng. Vì vậy, khi nói về kết quả học đặc trưng từ thiết lập CNN + MLP chính của bài báo, mốc tương ứng là 94,79\%. Bảng~\ref{tab:orig_results} cho thấy biểu diễn bổ sung trong miền tần số đáng khảo sát, đồng thời cho thấy SVM với đặc trưng thiết kế trước là một mốc cạnh tranh trong điều kiện công bố~\cite[Bảng~5]{ronao2016}.
+
+\subsection*{Hiệu quả theo hoạt động}
+Ở Bảng~3 của bài báo, Recall của nằm là 87,71\%, ngồi là 88,80\% và đứng là 93,23\%. Bảng~3--4 và phần thảo luận chỉ ra khó khăn ở nhóm tư thế tĩnh trong thiết lập tác giả thử~\cite[tr.~241--242]{ronao2016}. Dữ liệu của nhóm cũng cho thấy có lớp tĩnh khó, nhưng lớp nằm lại có Recall rất cao. Khác biệt này tạo ra một câu hỏi về biểu diễn đầu vào và điều kiện huấn luyện.
+
+\subsection*{Thực nghiệm bổ sung}
+Tác giả còn mô tả một thực nghiệm bổ sung với ba người và năm hoạt động~\cite[tr.~242--244]{ronao2016}. Phần này mở rộng bằng chứng ngoài thí nghiệm UCI HAR chính. Quy mô mẫu nhỏ và khác biệt về bộ hoạt động cần được xét khi diễn giải mức độ khái quát của các kết quả.
+
+\section{Đánh giá phương pháp và khả năng đối chiếu}
+Bài gốc đưa ra một chuỗi lập luận từ tính cục bộ theo thời gian tới kiến trúc CNN, sau đó kiểm tra trên dữ liệu có phân hoạch test. Công trình ghi chi tiết nhiều cấu hình, có kết quả theo lớp và đặt cạnh các phương pháp đối chứng. Nhờ bảng kết quả, người đọc có thể thấy Accuracy tổng thể và khó khăn ở một số tư thế tĩnh.
+
+Khả năng lặp lại chính xác phụ thuộc các chi tiết như tập dùng để tính thống kê chuẩn hóa, cách lập validation và quy trình chọn siêu tham số. Phần phương pháp công bố chưa đủ để xác định mọi chi tiết này ở mức cần cho việc dựng lại từng lượt. Nhóm ghi riêng những yếu tố đã xác minh được và đánh giá thực nghiệm của mình trong protocol công khai (Bảng~\ref{tab:comparability}).
+
+\begin{table}[H]
+  \centering
+  \caption{Mức độ đối chiếu giữa hai thực nghiệm}
+  \label{tab:comparability}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{L{3.5cm} Y Y}
+    \toprule
+    \textbf{Điều kiện} & \textbf{Mức độ đối chiếu} & \textbf{Hệ quả khi đọc kết quả} \\
+    \midrule
+    Bộ nhãn và test chính thức & Cùng sáu lớp và 2.947 cửa sổ test UCI HAR. & Có thể mô tả kết quả trên cùng bài toán. \\
+    Đầu vào & Bài gốc mô tả sáu kênh, nhóm dùng chín. & Khác thông tin đầu vào và số tham số lớp đầu. \\
+    Fit-train và validation & Nhóm dùng 5.982 cửa sổ fit-train và validation tách theo người. & Khác số cửa sổ cập nhật trọng số, cách chia bài gốc chưa đủ chi tiết để đối chiếu. \\
+    Mạng và tối ưu hóa & Khác độ sâu, số bộ lọc, phần phân loại và optimizer. & Chênh lệch Accuracy gộp ảnh hưởng của nhiều lựa chọn. \\
+    Biểu diễn miền tần số & tFFT là thiết lập riêng của bài gốc. & Mốc 95,75\% gắn với biểu diễn và mô hình khác. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Thực nghiệm của nhóm kiểm tra nguyên lý CNN trên các cửa sổ cảm biến đã công bố. Việc ghi cấu hình, seed, dự đoán và checkpoint giúp tái kiểm tra các kết luận trong điều kiện nhóm thử. Đối chiếu hai nghiên cứu dùng để xác định câu hỏi kiểm chứng tiếp về đầu vào, kiến trúc và cách chia dữ liệu.

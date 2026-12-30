@@ -1,0 +1,29 @@
+\chapter{Kết luận và hướng phát triển}
+\label{chap:conclusion}
+
+\section{Kết luận}
+Nhóm đã phân tích cách Ronao và Cho sử dụng cấu trúc cục bộ theo thời gian và khả năng kết hợp đặc trưng qua nhiều tầng để thiết kế CNN cho HAR~\cite{ronao2016}. Thực nghiệm tái hiện một phần nguyên lý này bằng ba CNN~1D giản lược. Nhóm chia tập theo người, chuẩn hóa bằng thống kê fit-train, chọn checkpoint theo validation loss và khóa lựa chọn cấu hình trước khi đánh giá test.
+
+CNN-B được chọn bằng Macro-F1 validation trung bình. Trên test chính thức gồm 2.947 cửa sổ của chín người giữ lại, mô hình đạt Accuracy 91,53\% và Macro-F1 0,9161 trung bình qua ba seed. Baseline dự đoán lớp nằm đạt Accuracy 18,22\% và Macro-F1 0,0514. Kết quả hỗ trợ H1 đối với baseline tối thiểu đã định. So sánh CNN-A/B/C cho thấy mạng có thêm tầng thứ ba dùng nhiều tham số hơn và có điểm trung bình thấp hơn CNN-B trong thiết lập này.
+
+Ngồi và đứng là cặp nhầm lẫn lớn nhất. Accuracy khác đáng kể giữa các ID test, ngay cả khi Accuracy chung vượt 91\%. Do đó, khi đánh giá hiệu quả HAR trong các thử nghiệm tiếp theo, kết quả theo lớp và theo người cần được đọc cùng chỉ số chung. Phân tích theo người cũng cho thấy validation và test có thể phản ánh khó khăn khác nhau dù đều được tách khỏi fit-train.
+
+Nhìn lại toàn bộ kết quả từ cả hai giai đoạn, bức tranh thu được khá thẳng thắn và thực tế. Khảo sát năm tổ hợp cảm biến trên validation cho thấy đủ chín kênh đạt Macro-F1 cao nhất (0,9535), còn tổ hợp gia tốc cơ thể với vận tốc góc tuy giảm lỗi ngồi--đứng nhưng lại tăng nhầm sang lớp nằm --- nhắc rằng nhìn riêng một cặp lỗi dễ bỏ sót đánh đổi ở các lớp khác. Khi đặt CNN-B cạnh các thuật toán cổ điển trong Protocol~2.0 trên cùng tập test, CNN-B ngang ngửa Random Forest (92,03\%) và vượt RBF-SVM ở hoạt động xuống cầu thang (98,33\% so với 91,90\%), nhưng thấp hơn RBF-SVM trên 561 đặc trưng thủ công (95,35\%) do đặc trưng thủ công mã hóa sẵn hình học trọng lực cho tư thế tĩnh. Hình t-SNE và chỉ số ECE (0,0318) xác nhận thêm rằng lỗi ngồi--đứng và mức điểm thấp ở ID~10 bắt nguồn từ vùng chồng lấn trong không gian đặc trưng cùng hiện tượng dịch chuyển phân bố giữa các cá nhân.
+
+Sau cùng, điều có giá trị nhất của đồ án không chỉ nằm ở con số 91,53\% hay 95,35\%, mà ở kỷ luật làm thực nghiệm: giữ dữ liệu tách người sạch sẽ, khóa quyết định trước khi chấm test, dám nhìn thẳng vào chỗ mô hình mình chọn còn yếu, và lưu đủ mã nguồn, dự đoán cùng dấu kiểm tra SHA-256 để bất kỳ ai cũng có thể tự đối chiếu lại.
+
+\section{Hướng phát triển}
+
+\subsection*{Đánh giá theo nhiều nhóm người}
+Có thể dùng đánh giá chéo theo nhóm người trên official train. Mỗi vòng giữ một nhóm người để đánh giá, với việc chuẩn hóa, chọn checkpoint và chọn siêu tham số thực hiện trong phần dữ liệu còn lại. Khi so sánh mô hình, các cấu hình nên dùng cùng cách chia và chỉ số theo người. Thử nghiệm trên một bộ dữ liệu độc lập có thể bổ sung bằng chứng về thay đổi thiết bị, vị trí đeo và bối cảnh.
+
+\subsection*{So sánh đầu vào và baseline mạnh hơn}
+Protocol~2.0 đã hoàn tất đối chiếu trực tiếp với RBF-SVM và Random Forest trên 561 đặc trưng tính sẵn theo cùng phân hoạch tách người. Bước tiếp theo có thể xây dựng các kiến trúc lai kết hợp đặc trưng miền tần số hoặc hình học trọng lực với 1D~CNN (như tFFT+CNN), đồng thời thực hiện ablation 6/9 kênh trên một phân hoạch kiểm thử độc lập để cô lập tác động của thành phần gia tốc tổng.
+
+\subsection*{Nghiên cứu tín hiệu tư thế và thứ tự thời gian}
+Để nghiên cứu nhầm lẫn ngồi--đứng, có thể phân tích hướng thiết bị và thành phần gia tốc tĩnh trên các nhóm người độc lập. Cần chọn trước cách đo lỗi, chẳng hạn Recall cho cả hai lớp và tổng lỗi hai chiều, để tránh chọn chỉ số sau khi đã biết kết quả. CNN--LSTM là một hướng kiểm tra vai trò của thứ tự tín hiệu sau khối tích chập~\cite{ordonez2016}.
+
+\subsection*{Kiểm chứng trước khi triển khai di động}
+Đánh giá ứng dụng cần dữ liệu ghi trực tiếp với các vị trí đặt, thiết bị và bối cảnh được xác định trước. Có thể đo độ trễ xử lý cửa sổ, mức dùng bộ nhớ, năng lượng và hiệu quả theo từng người. Những phép đo đó sẽ giúp lựa chọn giữa mô hình gọn, số nhóm tín hiệu cần dùng và mức chính xác phù hợp cho tình huống triển khai.
+
+Các hướng trên là đề xuất nghiên cứu tiếp. Kết quả của báo cáo hiện tại bao quát đầy đủ sáu hoạt động UCI HAR, ba cấu hình CNN (Protocol~1.0), khảo sát năm biểu diễn tín hiệu trên validation, và gói đối chiếu học thuật Protocol~2.0 (RBF-SVM, Random Forest, kiểm định thống kê, t-SNE và ECE).

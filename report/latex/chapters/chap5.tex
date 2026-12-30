@@ -1,0 +1,361 @@
+\chapter{Kết quả thực nghiệm và thảo luận}
+\label{chap:results}
+
+\section{Lựa chọn trên validation}
+Kết quả đánh giá trên tập validation của ba cấu hình CNN được tổng hợp tại Bảng~\ref{tab:val_results}.
+
+\begin{table}[H]
+  \centering
+  \caption{Kết quả validation theo cấu hình}
+  \label{tab:val_results}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{Y C{3.2cm} C{3.2cm} C{3.2cm}}
+    \toprule
+    \textbf{Cấu hình} & \textbf{Accuracy TB} & \textbf{Macro-F1 TB} & \textbf{SD Macro-F1} \\
+    \midrule
+    CNN-A & 94,57\% & 0,9494 & 0,0033 \\
+    \textbf{CNN-B} & \textbf{95,04\%} & \textbf{0,9535} & \textbf{0,0052} \\
+    CNN-C & 94,67\% & 0,9498 & 0,0092 \\
+    \bottomrule
+  \end{tabularx}
+  \tablesource{\texttt{results/validation\_metrics\_summary.csv}}
+\end{table}
+
+CNN-B đạt Macro-F1 validation trung bình 0,953502, cao nhất trong ba cấu hình. Sau khi làm tròn theo quy tắc của protocol, các điểm lần lượt là 0,9494 cho CNN-A, 0,9535 cho CNN-B và 0,9498 cho CNN-C. CNN-B được ghi trong lock trước khi mô hình đánh giá đọc mảng test. Sau đó, cả ba cấu hình được chấm để đối chiếu kết quả E2.
+
+\section{Kết quả tổng thể trên test}
+Bảng~\ref{tab:test_overall} trình bày kết quả đánh giá tổng thể trên 2.947 cửa sổ test chính thức.
+
+\begin{table}[H]
+  \centering
+  \caption{Kết quả test trên 2.947 cửa sổ}
+  \label{tab:test_overall}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{Y C{1.3cm} C{3.5cm} C{3.5cm} R{2.1cm}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Lượt} & \textbf{Accuracy $\pm$ SD} & \textbf{Macro-F1 $\pm$ SD} & \textbf{Tham số} \\
+    \midrule
+    Lớp phổ biến nhất & 1 & 18,22\% & 0,0514 & --- \\
+    CNN-A & 3 & 90,69\% $\pm$ 0,31 & 0,9082 $\pm$ 0,0030 & 7.494 \\
+    \textbf{CNN-B} & \textbf{3} & \textbf{91,53\% $\pm$ 0,45} & \textbf{0,9161 $\pm$ 0,0046} & \textbf{36.294} \\
+    CNN-C & 3 & 91,26\% $\pm$ 0,08 & 0,9127 $\pm$ 0,0009 & 85.574 \\
+    \bottomrule
+  \end{tabularx}
+  \tablesource{\texttt{results/metrics\_summary.csv} và \texttt{results/baseline\_test\_metrics.json}}
+\end{table}
+
+CNN-B đạt Accuracy trung bình 91,53\% và Macro-F1 0,9161, cao nhất trong ba cấu hình đã thử. Accuracy cao hơn CNN-A khoảng 0,84 điểm phần trăm và CNN-C khoảng 0,27 điểm phần trăm. Baseline dự đoán nằm đạt Accuracy 18,22\% trên cùng 2.947 cửa sổ. Trong bảng, giá trị sau dấu $\pm$ là độ lệch chuẩn mẫu qua seed. Với Accuracy, đơn vị của độ lệch chuẩn là điểm phần trăm.
+
+Mỗi seed dùng lại cùng chín người test. Độ lệch chuẩn mô tả thay đổi giữa các lượt tối ưu hóa và checkpoint. Chênh lệch trung bình nhỏ giữa các CNN cần được xem lại trên nhiều nhóm người và trong thiết kế đánh giá phù hợp với cửa sổ chồng lấn trước khi suy rộng.
+
+\subsection*{So sánh giữa các cấu hình và seed}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{fig_04.png}
+  \caption{So sánh Accuracy và Macro-F1 của CNN-A, CNN-B, CNN-C trên validation và test. Các thanh sai số biểu diễn độ lệch chuẩn mẫu qua seed.}
+  \label{fig:model_comparison}
+\end{figure}
+
+Chi tiết kết quả test của chín lượt huấn luyện chính thức được trình bày tại Bảng~\ref{tab:test_per_run}.
+
+\begin{table}[H]
+  \centering
+  \caption{Kết quả test theo chín lượt huấn luyện}
+  \label{tab:test_per_run}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{Y C{1.8cm} C{3.6cm} C{2.6cm} C{2.6cm}}
+    \toprule
+    \textbf{Cấu hình} & \textbf{Seed} & \textbf{Epoch chạy / tốt nhất} & \textbf{Accuracy} & \textbf{Macro-F1} \\
+    \midrule
+    CNN-A & 42   & 19 / 11 & 91,04\% & 0,9116 \\
+    CNN-A & 123  & 17 / 9  & 90,46\% & 0,9059 \\
+    CNN-A & 2026 & 19 / 11 & 90,57\% & 0,9071 \\
+    \midrule
+    CNN-B & 42   & 10 / 2  & 91,01\% & 0,9108 \\
+    CNN-B & 123  & 20 / 12 & 91,75\% & 0,9182 \\
+    CNN-B & 2026 & 16 / 8  & 91,82\% & 0,9193 \\
+    \midrule
+    CNN-C & 42   & 11 / 3  & 91,35\% & 0,9137 \\
+    CNN-C & 123  & 11 / 3  & 91,21\% & 0,9123 \\
+    CNN-C & 2026 & 10 / 2  & 91,21\% & 0,9120 \\
+    \bottomrule
+  \end{tabularx}
+  \tablesource{\texttt{results/metrics\_per\_run.csv}}
+\end{table}
+
+CNN-B dùng 36.294 tham số và mất trung bình 35,14 giây huấn luyện trong môi trường tham chiếu. CNN-C có 85.574 tham số và mất trung bình 71,79 giây. Thời gian phản ánh số epoch thực tế, phần cứng và tải hệ thống của các lượt đã lưu. Đây là mô tả chi phí huấn luyện trên CPU, trong khi chi phí suy luận trên thiết bị là câu hỏi riêng.
+
+\subsection*{Diễn biến huấn luyện và checkpoint}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_05.png}
+  \caption{Loss và Accuracy của CNN-B trên fit-train và validation. Đường dọc đánh dấu epoch có validation loss thấp nhất của từng seed.}
+  \label{fig:learning_curves}
+\end{figure}
+
+Ở seed 123, CNN-B chạy 20 epoch và giữ checkpoint tại epoch 12. Ở seed 42 và 2026, checkpoint lần lượt nằm tại epoch 2 và 8. Các đường học cho thấy loss fit-train tiếp tục giảm trong khi loss validation có thể tăng sau epoch được chọn (Hình~\ref{fig:learning_curves}). Dừng sớm giới hạn số epoch, còn checkpoint xác định trọng số dùng để tính các kết quả cuối.
+
+Accuracy validation của CNN-B là 95,04\%, cao hơn Accuracy test khoảng 3,51 điểm phần trăm. Hai tập gồm các nhóm người khác nhau, và validation đã tham gia chọn checkpoint và mô hình. Chênh lệch này mô tả kết quả trên hai nhóm người của protocol. Để đánh giá mức biến động giữa các nhóm, cần thêm các cách chia theo người hoặc một tập độc lập.
+
+Đường loss cung cấp thông tin về độ tự tin của mô hình. Một cửa sổ sai với xác suất cao cho lớp dự đoán có thể làm loss tăng mạnh, trong khi mỗi cửa sổ sai chỉ thêm một lỗi vào Accuracy. Đây là lý do hai đường có thể thay đổi khác nhau trong cùng các epoch.
+
+Nhìn qua con số Accuracy trung bình hơn 91\%, dễ có cảm giác mô hình đã xử lý tốt cả sáu hoạt động. Nhưng nếu dừng lại ở con số gộp này, ta sẽ không thấy được những góc khuất nằm bên dưới. Mục~\ref{sec:per_activity} bóc tách kết quả theo từng lớp để xem chính xác CNN-B đang làm tốt ở đâu và thường sai ở đâu.
+
+\section{Kết quả theo hoạt động}
+\label{sec:per_activity}
+
+Bảng~\ref{tab:class_metrics} tổng hợp chỉ số Precision, Recall và F1 theo từng hoạt động của CNN-B trên tập test.
+
+\begin{table}[H]
+  \centering
+  \caption{Chỉ số theo hoạt động của CNN-B trên test}
+  \label{tab:class_metrics}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{Y C{2.3cm} C{2.3cm} C{2.3cm} R{2.0cm}}
+    \toprule
+    \textbf{Hoạt động} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Support} \\
+    \midrule
+    Đi bộ           & 0,9732 & 0,9845 & 0,9786 & 496 \\
+    Lên cầu thang   & 0,9743 & 0,9377 & 0,9554 & 471 \\
+    Xuống cầu thang & 0,9383 & 0,9833 & 0,9602 & 420 \\
+    Ngồi            & 0,8079 & 0,7671 & 0,7863 & 491 \\
+    Đứng            & 0,8137 & 0,8289 & 0,8206 & 532 \\
+    Nằm             & 0,9914 & 0,9994 & 0,9954 & 537 \\
+    \bottomrule
+  \end{tabularx}
+  \tablesource{\texttt{results/test\_class\_metrics.csv}}
+\end{table}
+
+Ngồi có Recall trung bình 0,7671 và đứng có Recall 0,8289. Bốn hoạt động còn lại đều có Recall trên 0,93. Nằm đạt Recall gần 1 trên test. Accuracy toàn tập gộp các mức hiệu quả này, nên bảng theo lớp cho biết rõ hơn hoạt động nào cần cải thiện.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{fig_06.png}
+  \caption{Ma trận nhầm lẫn CNN-B seed 42. Hàng biểu diễn lớp thật, cột biểu diễn lớp dự đoán. Hình gồm số đếm và tỷ lệ theo hàng.}
+  \label{fig:confusion_matrix}
+\end{figure}
+
+Ở seed 42 (Hình~\ref{fig:confusion_matrix}), 104 cửa sổ ngồi bị dự đoán là đứng và 93 cửa sổ đứng bị dự đoán là ngồi. Tổng 197 trên 265 dự đoán sai, tương đương 74,3\%. Hai seed còn lại có 190 và 189 lỗi hai chiều. Đây là cặp có số lỗi hai chiều cao nhất trong cả ba lượt CNN-B. Một khả năng là tín hiệu động học của hai tư thế tĩnh tương tự nhau. Để kiểm tra cơ chế, cần đối chiếu ví dụ tín hiệu, hướng thiết bị và thiết kế thí nghiệm chuyên biệt.
+
+Việc gần ba phần tư tổng số lỗi rơi vào đúng cặp ngồi--đứng tự nhiên dẫn tới câu hỏi tiếp theo: sự nhầm lẫn này có xảy ra đều ở mọi người dùng mới, hay lại dồn nặng vào một vài cá nhân cụ thể? Mục~\ref{sec:per_subject} tách riêng kết quả theo từng người tham gia trong tập test để kiểm tra điều này.
+
+\section{Khái quát hóa theo người}
+\label{sec:per_subject}
+
+Accuracy trung bình qua ba seed cho từng người dùng trong tập test được liệt kê tại Bảng~\ref{tab:subject_metrics} và minh họa trên Hình~\ref{fig:subject_acc}.
+
+\begin{table}[H]
+  \centering
+  \caption{Accuracy trung bình qua ba seed theo người test}
+  \label{tab:subject_metrics}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{0.72\textwidth}{C{2.0cm} R{2.8cm} Y}
+    \toprule
+    \textbf{ID} & \textbf{Cửa sổ} & \centering\arraybackslash\textbf{Accuracy CNN-B} \\
+    \midrule
+    2  & 302 & \centering\arraybackslash 89,51\% \\
+    4  & 317 & \centering\arraybackslash 89,17\% \\
+    9  & 288 & \centering\arraybackslash 80,32\% \\
+    10 & 294 & \centering\arraybackslash 71,88\% \\
+    12 & 320 & \centering\arraybackslash 97,40\% \\
+    13 & 327 & \centering\arraybackslash 97,04\% \\
+    18 & 364 & \centering\arraybackslash 96,52\% \\
+    20 & 354 & \centering\arraybackslash 96,23\% \\
+    24 & 381 & \centering\arraybackslash 99,91\% \\
+    \bottomrule
+  \end{tabularx}
+  \tablesource{\texttt{results/test\_subject\_metrics.csv}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{fig_07.png}
+  \caption{Accuracy CNN-B theo người trong test chính thức. Các thanh sai số biểu diễn độ lệch chuẩn mẫu qua ba seed.}
+  \label{fig:subject_acc}
+\end{figure}
+
+Accuracy trung bình theo người trải từ 71,88\% ở ID~10 tới 99,91\% ở ID~24. Hai ID~9 và 10 là các trường hợp thấp nhất trong test. Một trung bình chung theo cửa sổ vì vậy có thể che khuất các trường hợp mô hình hoạt động kém hơn. Những kết quả theo ID định vị nơi cần khảo sát thêm. Dữ liệu hiện có chưa xác định được vai trò riêng của cách thực hiện động tác, hướng điện thoại hay yếu tố cá nhân.
+
+Khoảng cách khá rộng giữa người ID~10 (71,88\%) và ID~24 (99,91\%), đi kèm tỷ lệ lỗi ngồi--đứng cao, đặt ra hai nghi vấn cần làm rõ thay vì đoán mò: thứ nhất, từng nhóm tín hiệu cảm biến đóng góp ra sao vào việc phân biệt các tư thế tĩnh (khảo sát tại Mục~\ref{sec:sensor_study}); và thứ hai, mức điểm thấp ở ID~10 bắt nguồn từ nhiễu dữ liệu hay từ giới hạn biểu diễn của mạng CNN gọn nhẹ (kiểm chứng tại Mục~\ref{sec:protocol_v2}).
+
+\section{Khảo sát khám phá các nhóm cảm biến}
+\label{sec:sensor_study}
+
+Kết quả khảo sát năm tổ hợp nhóm tín hiệu đầu vào trên tập validation được tổng hợp ở Bảng~\ref{tab:sensor_study} và Hình~\ref{fig:sensor_study}.
+
+\begin{table}[H]
+  \centering
+  \caption{Khảo sát năm nhóm tín hiệu trên validation}
+  \label{tab:sensor_study}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{Y C{2.8cm} C{2.8cm} C{3.4cm}}
+    \toprule
+    \textbf{Nhóm đầu vào} & \textbf{Accuracy TB} & \textbf{Macro-F1 TB} & \textbf{Lỗi ngồi--đứng TB} \\
+    \midrule
+    \texttt{total\_acc}      & 91,48\% & 0,9162 & 49,7 \\
+    \texttt{gyro}            & 75,67\% & 0,7696 & 54,7 \\
+    \texttt{total\_acc\_gyro} & 92,58\% & 0,9277 & 51,3 \\
+    \texttt{body\_acc\_gyro}  & 92,29\% & 0,9306 & 35,3 \\
+    \textbf{\texttt{all\_9}}  & \textbf{95,04\%} & \textbf{0,9535} & \textbf{50,3} \\
+    \bottomrule
+  \end{tabularx}
+  \tablesource{\texttt{practical\_results/sensor\_study\_v1/validation\_summary.csv}}
+\end{table}
+
+Mỗi cấu hình đầu vào được chạy ba seed trên cùng validation. Cấu hình đủ chín kênh có Macro-F1 trung bình cao nhất. Chỉ gia tốc tổng đạt 0,9162, còn chỉ vận tốc góc đạt 0,7696. \texttt{body\_acc\_gyro} có trung bình 35,3 lỗi ngồi--đứng, thấp nhất trong năm nhóm, dù Macro-F1 chung thấp hơn cấu hình đủ kênh.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{fig_08.png}
+  \caption{So sánh năm tổ hợp tín hiệu đầu vào trên validation. Các thanh sai số biểu diễn độ lệch chuẩn mẫu qua ba seed.}
+  \label{fig:sensor_study}
+\end{figure}
+
+So sánh ghép theo seed cho thấy chuyển từ \texttt{body\_acc\_gyro} sang \texttt{all\_9} tăng Macro-F1 trung bình 0,0229 và tăng số lỗi ngồi--đứng trung bình 15,0. Chuyển từ \texttt{total\_acc} sang \texttt{total\_acc\_gyro} tăng Macro-F1 trung bình 0,0115, với một seed có thay đổi âm. Số kênh khác nhau làm đổi số tham số lớp đầu, và validation cũng được dùng để dừng sớm. Kết quả định hướng thí nghiệm tiếp theo trên người giữ lại độc lập.
+
+Thắng một baseline đoán lớp phổ biến nhất (18,22\%) thực chất chưa nói lên nhiều điều về sức mạnh thực tế của mô hình. Để có cái nhìn công bằng hơn --- xem 1D~CNN gọn nhẹ đứng ở đâu khi đặt cạnh 561 đặc trưng thủ công, các chênh lệch có ý nghĩa thống kê hay không, và điều gì đang thực sự xảy ra bên trong tầng đặc trưng đối với cặp ngồi--đứng cùng người ID~10 --- Mục~\ref{sec:protocol_v2} trình bày gói đánh giá bổ sung Protocol~2.0 trên đúng cùng tập test.
+
+\section{Đánh giá bổ sung Protocol 2.0: Đặc trưng thủ công (E3), kiểm định thống kê (E4a) và không gian đặc trưng (E5)}
+\label{sec:protocol_v2}
+
+Để nâng cao tính chặt chẽ học thuật mà không làm thay đổi bất kỳ hiện vật nào của Protocol~1.0, nhóm triển khai gói Protocol~2.0 trên đúng cùng phân hoạch tách người (17 fit-train / 4 validation / 9 test) và cùng 2.947 cửa sổ test chính thức. Toàn bộ kết quả và dấu kiểm tra SHA-256 được lưu độc lập tại \texttt{results\_academic\_v2/}.
+
+\subsection*{So sánh với đặc trưng thủ công 561 chiều (E3 --- kiểm chứng H4)}
+Hai mô hình học máy cổ điển là RBF-SVM và Random Forest được huấn luyện trên 561 đặc trưng tính sẵn (\texttt{X\_train.txt}), chuẩn hóa \texttt{StandardScaler} chỉ fit trên 5.982 mẫu fit-train và chọn siêu tham số hoàn toàn bằng Macro-F1 validation (RBF-SVM chọn $C = 50$, $\gamma = 0{,}001$; Random Forest chọn 200 cây, $\texttt{max\_depth} = 20$, đánh giá trên cùng ba seed 42, 123, 2026). Bảng~\ref{tab:e3_compare} tổng hợp kết quả đối chiếu trên tập test.
+
+\begin{table}[H]
+  \centering
+  \caption{Đối chiếu 1D CNN (9 kênh thô) và học máy cổ điển (561 đặc trưng thủ công) trên 2.947 cửa sổ test}
+  \label{tab:e3_compare}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{Y L{2.1cm} C{2.6cm} C{2.6cm} C{1.8cm} R{1.4cm}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Đầu vào} & \textbf{Accuracy test} & \textbf{Macro-F1 test} & \textbf{Lỗi ngồi--đứng TB} & \textbf{Train TB} \\
+    \midrule
+    Lớp phổ biến nhất & Fit-train prior & 18,22\% & 0,0514 & --- & 0,00s \\
+    CNN-A (3 seed) & 9 kênh thô & 90,69\% $\pm$ 0,31 & 0,9082 $\pm$ 0,0030 & 198,0 & 29,41s \\
+    CNN-B (3 seed) & 9 kênh thô & 91,53\% $\pm$ 0,45 & 0,9161 $\pm$ 0,0046 & 192,0 & 35,14s \\
+    CNN-C (3 seed) & 9 kênh thô & 91,26\% $\pm$ 0,08 & 0,9127 $\pm$ 0,0009 & 186,7 & 71,79s \\
+    Random Forest (3 seed) & 561 đặc trưng & 92,03\% $\pm$ 0,18 & 0,9187 $\pm$ 0,0018 & 109,7 & 9,27s \\
+    \textbf{RBF-SVM} & \textbf{561 đặc trưng} & \textbf{95,35\%} & \textbf{0,9528} & \textbf{78,0} & \textbf{2,34s} \\
+    \bottomrule
+  \end{tabularx}
+  \tablesource{\texttt{results\_academic\_v2/e3\_test\_summary.csv} và \texttt{results/metrics\_summary.csv}}
+\end{table}
+
+Đặt biểu đồ Recall từng lớp của hai hướng tiếp cận cạnh nhau (Hình~\ref{fig:e3_overall} và Hình~\ref{fig:e3_recall}), sự khác biệt hiện lên khá rõ. Ở các hoạt động có nhịp chuyển động tuần hoàn, CNN-B học trực tiếp từ tín hiệu thô mà không cần thiết kế đặc trưng vẫn đạt hiệu quả ngang ngửa hoặc vượt trội --- rõ nhất ở lớp xuống cầu thang với Recall 98,33\%, cao hơn cả RBF-SVM (91,90\%) lẫn Random Forest (87,70\%). Ngược lại, ở hai tư thế tĩnh, 561 đặc trưng thủ công (có sẵn các góc so với vector trọng lực và thống kê miền tần số) giúp RBF-SVM cắt gần 60\% lỗi ngồi--đứng (từ 192 xuống 78 lỗi), kéo Recall lớp ngồi từ 76,71\% lên 90,43\% và lớp đứng từ 82,89\% lên 93,80\%. Đáng chú ý hơn, trên chính người ID~10, RBF-SVM đạt tới 90,14\% so với 71,88\% của CNN-B --- cho thấy nhãn của ID~10 hoàn toàn nhất quán, vấn đề nằm ở giới hạn biểu diễn của mạng CNN gọn trên tập nhỏ.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_09.png}
+  \caption{So sánh Accuracy và Macro-F1 trên test giữa 1D CNN (9 kênh thô) và học máy cổ điển (561 đặc trưng thủ công).}
+  \label{fig:e3_overall}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_10.png}
+  \caption{Biểu đồ chấm nối so sánh Recall từng hoạt động trên test giữa CNN-B (9 kênh thô) và RBF-SVM (561 đặc trưng thủ công), làm nổi bật sự khác biệt giữa hoạt động động và tư thế tĩnh.}
+  \label{fig:e3_recall}
+\end{figure}
+
+\subsection*{Kiểm định thống kê ghép cặp (E4a)}
+Nhóm áp dụng kiểm định McNemar hai phía trên cùng 2.947 cửa sổ test (dùng lượt chính seed 42) và kiểm định Wilcoxon signed-rank ghép cặp trên Accuracy trung bình theo chín người test. Bảng~\ref{tab:e4_stats} tổng hợp kết quả kiểm định.
+
+\begin{table}[H]
+  \centering
+  \caption{Kết quả kiểm định thống kê ghép cặp mức cửa sổ (McNemar) và mức người dùng (Wilcoxon)}
+  \label{tab:e4_stats}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{Y C{2.3cm} C{2.5cm} C{2.6cm} C{2.2cm}}
+    \toprule
+    \textbf{Cặp so sánh (A vs B)} & \textbf{McNemar ($b/c$)} & \textbf{McNemar $p$} & \textbf{Chênh TB theo người} & \textbf{Wilcoxon $p$ ($N=9$)} \\
+    \midrule
+    CNN-B vs CNN-A           & 39 / 40   & 1,0000                    & $+0{,}94$ điểm \% & 0,4961 \\
+    CNN-B vs CNN-C           & 28 / 38   & 0,2679                    & $+0{,}28$ điểm \% & 0,3125 \\
+    CNN-B vs Random Forest   & 124 / 151 & 0,1169                    & $-0{,}87$ điểm \% & 1,0000 \\
+    CNN-B vs RBF-SVM         & 75 / 203  & $2{,}60 \times 10^{-14}$  & $-4{,}30$ điểm \% & 0,2500 \\
+    RBF-SVM vs Random Forest & 157 / 56  & $7{,}29 \times 10^{-12}$  & $+3{,}43$ điểm \% & 0,0195 \\
+    \bottomrule
+  \end{tabularx}
+  \tablesource{\texttt{results\_academic\_v2/e4\_statistical\_tests.csv}}
+\end{table}
+
+Kết quả kiểm định khẳng định hai điểm quan trọng: (1)~chênh lệch giữa CNN-A, CNN-B, CNN-C và Random Forest không có ý nghĩa thống kê ở cả mức cửa sổ lẫn mức cá nhân, cho thấy việc tăng độ sâu CNN không mang lại cải thiện chắc chắn trên dữ liệu nhỏ; (2)~RBF-SVM vượt CNN-B rất rõ ở mức cửa sổ ($p = 2{,}60 \times 10^{-14}$), nhưng ở mức người dùng ($N = 9$) Wilcoxon cho $p = 0{,}25$ do sự vượt trội không đồng đều giữa các cá nhân (trên ID~12, 20 và 24, CNN-B đạt 97,40\%, 96,23\% và 99,91\%, ngang hoặc cao hơn RBF-SVM). Cần lưu ý rằng cửa sổ chồng lấn 50\% làm giảm tính độc lập của McNemar, còn cỡ mẫu $N = 9$ giới hạn độ mạnh thống kê của Wilcoxon ($p$ tối thiểu xấp xỉ 0,0039).
+
+\subsection*{Không gian đặc trưng t-SNE và độ hiệu chỉnh xác suất (E5)}
+Để quan sát trực tiếp cơ chế sai số bên trong mô hình, nhóm trích xuất vector đặc trưng 128 chiều tại tầng \texttt{GlobalAveragePooling1D} của checkpoint CNN-B seed 42 đã khóa trên toàn bộ 2.947 cửa sổ test, sau đó chiếu xuống 2D bằng PCA(30) + t-SNE (Hình~\ref{fig:tsne}). Bốn hoạt động đi bộ, lên cầu thang, xuống cầu thang và nằm tách thành bốn cụm rõ rệt, trong khi ngồi và đứng chồng lấn trực tiếp vào nhau. Ở khung hình theo người dùng, ID~24 (99,91\%) nằm gọn tại tâm các cụm, còn ID~10 (71,88\%) bị dịch chuyển ra rìa và rơi vào vùng giao giữa ngồi và đứng (subject/domain shift).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_11.png}
+  \caption{Không gian đặc trưng 128 chiều của CNN-B (seed 42) chiếu bằng t-SNE: (A)~phân bố sáu hoạt động và (B)~dịch chuyển phân bố ở ID~10 so với ID~24.}
+  \label{fig:tsne}
+\end{figure}
+
+Bảng~\ref{tab:ece} và Hình~\ref{fig:calibration} trình bày sai số hiệu chỉnh ECE và phân bố độ tự tin dự đoán của CNN-B qua ba seed trên tập test.
+
+\begin{table}[H]
+  \centering
+  \caption{Sai số hiệu chỉnh (ECE) và độ tự tin dự đoán của CNN-B qua ba seed trên tập test}
+  \label{tab:ece}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{C{1.9cm} C{2.3cm} C{2.8cm} Y C{3.1cm}}
+    \toprule
+    \textbf{Seed CNN-B} & \textbf{ECE (10 bins)} & \textbf{Độ tự tin khi đúng} & \centering\arraybackslash\textbf{Độ tự tin khi nhầm Ngồi$\leftrightarrow$Đứng} & \textbf{\% lỗi Ngồi$\leftrightarrow$Đứng tự tin $\ge 80\%$} \\
+    \midrule
+    42   & 0,0223 & 93,86\% & \centering\arraybackslash 72,26\% & 28,93\% \\
+    123  & 0,0413 & 97,37\% & \centering\arraybackslash 77,81\% & 46,84\% \\
+    2026 & 0,0317 & 96,80\% & \centering\arraybackslash 73,32\% & 29,10\% \\
+    \bottomrule
+  \end{tabularx}
+  \tablesource{\texttt{results\_academic\_v2/e5\_confidence\_summary.csv}}
+\end{table}
+
+Một câu hỏi thực tế khác là: khi CNN-B nhầm giữa ngồi và đứng, liệu nó có biểu lộ sự phân vân để ta lọc bớt bằng ngưỡng xác suất hay không? Số liệu tại Bảng~\ref{tab:ece} và Hình~\ref{fig:calibration} cho thấy thực tế không đơn giản như vậy. Dù chỉ số hiệu chỉnh tổng thể ECE khá thấp (trung bình 0,0318 qua ba seed), nhưng riêng ở các ca nhầm ngồi$\leftrightarrow$đứng, độ tự tin trung bình của mô hình vẫn đạt 72,3\%--77,8\%, trong đó 28,9\%--46,8\% số lỗi có xác suất dự đoán từ 80\% trở lên. Nói cách khác, mô hình thường mắc lỗi với sự tự tin cao, nên đặt ngưỡng softmax đơn thuần không giải quyết được tận gốc vấn đề.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{fig_12.png}
+  \caption{Phân bố độ tự tin khi dự đoán đúng so với nhầm ngồi$\leftrightarrow$đứng và biểu đồ hiệu chỉnh (Reliability Diagram) của CNN-B seed 42.}
+  \label{fig:calibration}
+\end{figure}
+
+\section{Đối chiếu giả thuyết, Threats to Validity và phản biện}
+Mức độ hỗ trợ đối với bốn giả thuyết nghiên cứu được tổng hợp trong Bảng~\ref{tab:hypotheses}.
+
+\begin{table}[H]
+  \centering
+  \caption{Mức độ hỗ trợ các giả thuyết}
+  \label{tab:hypotheses}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{L{3.5cm} Y Y}
+    \toprule
+    \textbf{Giả thuyết} & \textbf{Bằng chứng quan sát} & \textbf{Kết luận trong phạm vi đồ án} \\
+    \midrule
+    H1. CNN-B vượt baseline phổ biến nhất & Cả ba seed vượt baseline trên Accuracy và Macro-F1 test. & Được hỗ trợ trên test UCI HAR với baseline đã chọn. \\
+    H2. Ngồi--đứng là cặp nhầm nổi bật & Chiếm 74,3\%--78,4\% tổng lỗi qua cả ba seed CNN-B; thể hiện rõ bằng vùng chồng lấn trên t-SNE. & Được hỗ trợ mạnh bởi cả ma trận nhầm lẫn và không gian đặc trưng. \\
+    H3. Kết quả khác giữa ba cấu hình & CNN-B có trung bình test cao nhất (91,53\%), nhưng McNemar ($p \ge 0{,}27$) và Wilcoxon ($p \ge 0{,}31$) chưa cho thấy ý nghĩa thống kê. & Có khác biệt mô tả và chi phí huấn luyện, nhưng tăng độ sâu chưa cải thiện có ý nghĩa thống kê. \\
+    H4. CNN cạnh tranh với SVM & Protocol~2.0 (E3): CNN-B ngang Random Forest (92,03\%, $p = 0{,}117$) và vượt SVM ở xuống cầu thang (98,33\% vs 91,90\%), nhưng thấp hơn RBF-SVM (95,35\%) trên tổng thể. & Được kiểm chứng: CNN cạnh tranh tốt ở hoạt động động nhưng thua đặc trưng thủ công 561 chiều ở tư thế tĩnh trên dữ liệu nhỏ. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection*{Đối chiếu với Ronao và Cho}
+Accuracy 91,53\% của CNN-B được đặt cạnh hai mốc 94,79\% và 95,75\% trong bài gốc~\cite[Bảng~5]{ronao2016} để xác định khác biệt cần giải thích. Bài gốc mô tả sáu kênh, cấu hình CNN + MLP và SGD có momentum. CNN-B dùng chín kênh, GAP và Adam, cùng 5.982 cửa sổ fit-train sau khi dành validation. Mốc 95,75\% thuộc cấu hình có tFFT. Do nhiều điều kiện cùng thay đổi, phép đối chiếu hiện tại chỉ mô tả kết quả của từng thiết lập.
+
+\subsection*{Giới hạn (Threats to Validity) và bài học phương pháp}
+Xét theo bốn khía cạnh hợp lệ của nghiên cứu thực nghiệm:
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{Tính hợp lệ nội tại (Internal Validity)} được bảo vệ chặt bằng chia tách theo người, chuẩn hóa fit-train, khóa \texttt{protocol\_lock.json} SHA-256 trước test và giữ bất biến Protocol~1.0 khi triển khai Protocol~2.0;
+  \item \textbf{Tính hợp lệ cấu trúc (Construct Validity)} chịu ảnh hưởng khi tăng số lớp CNN đồng thời thay đổi số tham số và trường tiếp nhận, cũng như cửa sổ chồng lấn 50\% làm giảm tính độc lập của kiểm định McNemar;
+  \item \textbf{Tính hợp lệ kết luận (Conclusion Validity)} bị giới hạn bởi cỡ mẫu chín người test (độ mạnh thống kê của Wilcoxon thấp) và một phân hoạch cố định;
+  \item \textbf{Tính hợp lệ ngoại tại (External Validity)} giới hạn ở UCI HAR (30 người, đeo smartphone tại eo), chưa kiểm chứng trên túi quần, đồng hồ thông minh hay đo tiêu thụ pin và độ trễ trên thiết bị thực tế.
+\end{enumerate}
